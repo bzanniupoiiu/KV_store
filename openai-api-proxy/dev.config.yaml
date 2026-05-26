@@ -1,0 +1,15 @@
+http:
+  host: "0.0.0.0"
+  port: 8084
+  access_token: "i0jey84SdkFdw5u43780yjr3h7se8nth0yi295nr94ksDngKprEh"
+  mode: "debug"
+chat:
+  # openai key
+  api_keys:
+  - "e47666d85ff44a239d43ed81bd706983.NVlfeHbYqjEG4b8H"
+  # 接口地址
+  base_url: "https://open.bigmodel.cn/api/paas/v4"
+log:
+  # panic,fatal,error,warn,warning,info,debug,trace
+  level: "info"
+  log_path: "runtime/app.log"
