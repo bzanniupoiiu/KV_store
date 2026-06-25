@@ -1,0 +1,3531 @@
+<!DOCTYPE html>
+<html lang="en-us">
+
+<head>
+
+  
+
+  <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+    
+    
+    
+    
+        
+    
+    <title>Admin Guide | NGINX Documentation</title>
+
+
+
+
+    <meta name="description" content="F5 NGINX Plus Admin Guide">
+
+
+
+
+
+
+<link rel="canonical" href="https://docs.nginx.com/nginx/admin-guide/">
+
+
+
+
+
+
+
+
+
+
+    
+
+    
+    
+    
+
+    
+        <meta property="article:publisher" content="https://www.facebook.com/f5incorporated/" />
+    
+
+    
+    
+
+    <meta property="og:image" content="/images/nginx-documentation-500x300.png" />
+
+    
+    
+        <meta property="og:type" content="article" />
+        
+            <meta property="article:modified_time" content="2025-03-19T11:48:33-0700">
+        
+        
+            <meta property="article:section" content="F5 NGINX Plus" />
+        
+    
+
+    <meta property="og:url" content="https://docs.nginx.com/nginx/admin-guide/" />
+    <meta property="og:image:width" content="500" />
+    <meta property="og:image:height" content="300" />
+
+    
+
+    
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:site" content="@nginx" />
+    
+
+
+
+<meta http-equiv="last-modified" content="19/03/2025" />
+
+
+
+
+
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'
+    https://consent.trustarc.com/ 
+    https://mktg.tags.f5.com/basic/prod/utag.sync.js 
+    https://static.cloud.coveo.com/ 
+    https://*.f5.com/
+    https://*.amplitude.com
+    https://*.netlify.app https://gist.github.com
+    https://tag.demandbase.com/pscSDsz4.min.js
+    https://munchkin.brightfunnel.com/js/build/bf-munchkin.min.js
+    https://www.googletagmanager.com/gtm.js
+    https://www.google-analytics.com/
+    https://www.google-analytics.com/analytics.js
+    https://www.google-analytics.com/plugins/ua/linkid.js
+    https://cdn.bizible.com/scripts/bizible.js
+    https://cdn.bizible.com/xdc.js
+    https://f5networksglobalprod.122.2o7.net/
+    https://f5networksnginxdocs.122.2o7.net/
+    https://*.siteintercept.qualtrics.com/SIE/?Q_ZID=*
+    https://siteintercept.qualtrics.com/
+    ;
+    worker-src 'self' blob:">
+
+
+
+<meta property="environment" type="production" />
+<meta property="buildtype" type="webdocs" />
+<meta property="isServer" type="false" />
+
+
+<meta name="product" content="NGINX Documentation">
+<meta name="version" content="">
+<meta name="doc_type" content="Manual">
+
+  
+
+  <link rel="shortcut icon" type="image/x-icon" href="https://docs.nginx.com/images/favicon-48x48.ico">
+
+
+  
+<link href="/css/v2/style.min.3b99df1c35c5b854149250ab5404085aa3418b1a2457a4bee1885ea21090cf31da3fb13ceb0a203f105e64f4b302b52a1ce0682c7e8a699be47404efbc5a0640.css" integrity="sha512-O5nfHDXFuFQUklCrVAQIWqNBixokV6S&#43;4YheohCQzzHaP7E86wogPxBeZPSzArUqHOBoLH6KaZvkdATvvFoGQA==" rel="stylesheet" type="text/css">
+
+
+<link href="/css/inter/inter.min.b79aadd1b7f78cc6ce1d818b2ea1a4a8c950f4cd3ea8d03f380799a8f232526261c58091f8ab921be3d4b6b737c41006f7bf208f961afd7109de284b017b8374.css" integrity="sha512-t5qt0bf3jMbOHYGLLqGkqMlQ9M0&#43;qNA/OAeZqPIyUmJhxYCR&#43;KuSG&#43;PUtrc3xBAG978gj5Ya/XEJ3ihLAXuDdA==" rel="stylesheet" type="text/css">
+
+
+<link href="/css/v2/highlight.min.9ef7c7ad221175216abc8a5827f967bcd7c0e035bfa91180acd26a2c36d54242ae5f485986c260d70b1bbdf225ad76cdbba3179afa7e4335282cc3080a17e337.css" rel="stylesheet" type="text/css">
+
+
+
+ 
+<link
+  rel="stylesheet"
+  href="https://static.cloud.coveo.com/atomic/v3.19.0/themes/coveo.css"
+  integrity="sha512-m2BufPi8Tc6H2jcQfDj/PIl5H57C9jeqhbDFgFXKTtOhoC4S7ULXmx74FseZ8WXpfdT9uyccMHDBJDrIZlrUUQ=="
+  crossorigin="anonymous"/>
+
+
+  
+
+  
+
+  
+
+  <script async="async" src="https://consent.trustarc.com/notice?domain=f5.com&c=teconsent&js=nj&noticeType=bb&text=true&gtm=1" crossorigin=""></script>
+
+  
+
+<script src="https://mktg.tags.f5.com/basic/prod/utag.sync.js"></script> 
+
+
+
+  
+
+  
+
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-K5HG9JT');</script>
+
+  </head>
+
+  <body id="body">
+    
+     
+<script type="text/javascript"> 
+    (function(a,b,c,d) { 
+        a='//mktg.tags.f5.com/basic/prod/utag.js'; 
+        b=document;c='script';d=b.createElement(c);d.src=a; 
+        d.type='text/java'+c;d.async=true; 
+        a=b.getElementsByTagName(c)[0];a.parentNode.insertBefore(d,a)})(); 
+</script> 
+    
+    <input type="checkbox" id="search-standalone-header-panel" class="search-standalone-header-panel" hidden/>
+    <input type="checkbox" id="sidebar-panel" class="sidebar-panel" hidden/>
+    <div class="grid-container">
+        <aside class="sidebar" data-testid="sidebar" id="sidebar">
+            
+<div class="sidebar__container">
+    <div class="sidebar__header" data-testid="sidebar__header">
+        <div class="sidebar__search">
+          
+          
+
+<atomic-search-interface id=search-standalone-sidebar>
+  <atomic-search-box redirection-url=/search.html class="header-search-box">
+  </atomic-search-box>
+</atomic-search-interface>
+
+          <label class="sidebar__mobile__toggle" for="sidebar-panel">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#panel-left-close"></use></svg>
+          </label>
+        </div>
+
+        
+        
+        
+
+        
+
+        
+          
+            
+              
+                
+                
+                
+
+                
+                
+
+                
+              
+            
+              
+                
+                
+                
+
+                
+                
+
+                
+                  
+                
+              
+            
+              
+                
+                
+                
+
+                
+                
+
+                
+              
+            
+              
+                
+                
+                
+
+                
+                
+
+                
+              
+            
+              
+                
+                
+                
+
+                
+                
+
+                
+              
+            
+              
+            
+              
+                
+                
+                
+
+                
+                
+
+                
+              
+            
+          
+            
+              
+                
+                
+                
+
+                
+                
+
+                
+              
+            
+              
+                
+                
+                
+
+                
+                
+
+                
+              
+            
+          
+            
+              
+                
+                
+                
+
+                
+                
+
+                
+              
+            
+              
+                
+                
+                
+
+                
+                
+
+                
+              
+            
+          
+            
+              
+                
+                
+                
+
+                
+                
+
+                
+              
+            
+          
+        
+
+
+
+        <div class="product-selector" data-testid="product-selector">
+            <details class="product-selector__section">
+                <summary class="product-selector__toggle">
+
+                    <span class="product-selector__toggle-text" title="NGINX Plus">
+                        
+                            NGINX Plus
+                        
+                    </span>
+                    <span class="product-selector__chevron">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+                    </span>
+                </summary>
+                <div class="product-selector__content" data-testid="product-selector__content">
+                
+                  
+                  
+                    <h3 class="product-selector__product-group">NGINX One</h3>
+                    <ul>
+                      
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://docs.nginx.com/nginx-one-console"
+                            aria-label="NGINX One Console documentation"
+                            
+                          >
+                            NGINX One Console
+                          </a>
+                        </li>
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://docs.nginx.com/nginx"
+                            aria-label="NGINX Plus documentation"
+                            
+                          >
+                            NGINX Plus
+                          </a>
+                        </li>
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://docs.nginx.com/nginx-instance-manager"
+                            aria-label="NGINX Instance Manager documentation"
+                            
+                          >
+                            NGINX Instance Manager
+                          </a>
+                        </li>
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://docs.nginx.com/nginx-ingress-controller"
+                            aria-label="NGINX Ingress Controller documentation"
+                            
+                          >
+                            NGINX Ingress Controller
+                          </a>
+                        </li>
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://docs.nginx.com/nginx-gateway-fabric"
+                            aria-label="NGINX Gateway Fabric documentation"
+                            
+                          >
+                            NGINX Gateway Fabric
+                          </a>
+                        </li>
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://nginx.org/en/docs/"
+                            aria-label="NGINX Open Source documentation"
+                             target="_blank" 
+                          >
+                            NGINX Open Source
+                          </a>
+                        </li>
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://docs.nginx.com/nginx-agent"
+                            aria-label="NGINX Agent documentation"
+                            
+                          >
+                            NGINX Agent
+                          </a>
+                        </li>
+                      
+                    </ul>
+                  
+                    <h3 class="product-selector__product-group">F5 WAF for NGINX</h3>
+                    <ul>
+                      
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://docs.nginx.com/waf"
+                            aria-label="F5 WAF for NGINX documentation"
+                            
+                          >
+                            F5 WAF for NGINX
+                          </a>
+                        </li>
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://docs.nginx.com/nginx-app-protect-dos"
+                            aria-label="F5 DoS for NGINX documentation"
+                            
+                          >
+                            F5 DoS for NGINX
+                          </a>
+                        </li>
+                      
+                    </ul>
+                  
+                    <h3 class="product-selector__product-group">NGINX as a Service</h3>
+                    <ul>
+                      
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://docs.nginx.com/nginxaas/azure/"
+                            aria-label="NGINXaaS for Azure documentation"
+                            
+                          >
+                            NGINXaaS for Azure
+                          </a>
+                        </li>
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://docs.nginx.com/nginxaas/google/"
+                            aria-label="NGINXaaS for Google Cloud documentation"
+                            
+                          >
+                            NGINXaaS for Google Cloud
+                          </a>
+                        </li>
+                      
+                    </ul>
+                  
+                    <h3 class="product-selector__product-group">Glossary</h3>
+                    <ul>
+                      
+                      
+                        <li class="product-selector__product" data-testid="product-selector__product">
+                          <a
+                            href="https://docs.nginx.com/glossary"
+                            aria-label="F5 NGINX Glossary documentation"
+                            
+                          >
+                            F5 NGINX Glossary
+                          </a>
+                        </li>
+                      
+                    </ul>
+                  
+                
+                </div>
+
+            </details>
+
+        </div>
+
+    </div>
+    <div class="sidebar__content__wrapper">
+
+        <div class="sidebar__content" data-testid="sidebar__content">
+            <a class="skip-link" href="#maincontent">Skip Navigation</a>
+            
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="link-https//docs.nginx.com/nginx/admin-guide/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="true"
+          aria-controls="section-https//docs.nginx.com/nginx/admin-guide/"
+        >
+          <span class="sidebar__toggle-text">Admin Guide</span>
+          <span class="sidebar__chevron sidebar__chevron--open" data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="section-https//docs.nginx.com/nginx/admin-guide/"
+          class="sidebar__children"
+          
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="admin-guide-link-https//docs.nginx.com/nginx/admin-guide/installing-nginx/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/installing-nginx/"
+        >
+          <span class="sidebar__toggle-text">Installing NGINX and NGINX Plus</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/installing-nginx/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus/"
+            id="admin-guide-installing-nginx-and-nginx-plus-link-https//docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Installing NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus-lts/"
+            id="admin-guide-installing-nginx-and-nginx-plus-link-https//docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus-lts/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Installing NGINX Plus LTS 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/installing-nginx/upgrading-nginx-plus/"
+            id="admin-guide-installing-nginx-and-nginx-plus-link-https//docs.nginx.com/nginx/admin-guide/installing-nginx/upgrading-nginx-plus/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Upgrading NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-open-source/"
+            id="admin-guide-installing-nginx-and-nginx-plus-link-https//docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-open-source/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Installing NGINX Open Source 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus-amazon-web-services/"
+            id="admin-guide-installing-nginx-and-nginx-plus-link-https//docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus-amazon-web-services/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Installing NGINX Plus AMIs on Amazon EC2 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus-google-cloud-platform/"
+            id="admin-guide-installing-nginx-and-nginx-plus-link-https//docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus-google-cloud-platform/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Install NGINX Plus on the Google Cloud Platform 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus-microsoft-azure/"
+            id="admin-guide-installing-nginx-and-nginx-plus-link-https//docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus-microsoft-azure/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Installing NGINX Plus on Microsoft Azure 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-docker/"
+            id="admin-guide-installing-nginx-and-nginx-plus-link-https//docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-docker/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Deploying NGINX and NGINX Plus with Docker 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="admin-guide-link-https//docs.nginx.com/nginx/admin-guide/basic-functionality/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/basic-functionality/"
+        >
+          <span class="sidebar__toggle-text">Basic Functionality</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/basic-functionality/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/basic-functionality/managing-configuration-files/"
+            id="admin-guide-basic-functionality-link-https//docs.nginx.com/nginx/admin-guide/basic-functionality/managing-configuration-files/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Create NGINX Plus and NGINX Configuration Files 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/basic-functionality/runtime-control/"
+            id="admin-guide-basic-functionality-link-https//docs.nginx.com/nginx/admin-guide/basic-functionality/runtime-control/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Control NGINX Processes at Runtime 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/basic-functionality/control-api-reference/"
+            id="admin-guide-basic-functionality-link-https//docs.nginx.com/nginx/admin-guide/basic-functionality/control-api-reference/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>NGINX Control REST API reference 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="admin-guide-link-https//docs.nginx.com/nginx/admin-guide/load-balancer/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/load-balancer/"
+        >
+          <span class="sidebar__toggle-text">Load Balancer</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/load-balancer/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/"
+            id="admin-guide-load-balancer-link-https//docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>HTTP Load Balancing 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/load-balancer/tcp-udp-load-balancer/"
+            id="admin-guide-load-balancer-link-https//docs.nginx.com/nginx/admin-guide/load-balancer/tcp-udp-load-balancer/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>TCP and UDP Load Balancing 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/load-balancer/http-health-check/"
+            id="admin-guide-load-balancer-link-https//docs.nginx.com/nginx/admin-guide/load-balancer/http-health-check/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>HTTP Health Checks 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/load-balancer/tcp-health-check/"
+            id="admin-guide-load-balancer-link-https//docs.nginx.com/nginx/admin-guide/load-balancer/tcp-health-check/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>TCP Health Checks 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/load-balancer/udp-health-check/"
+            id="admin-guide-load-balancer-link-https//docs.nginx.com/nginx/admin-guide/load-balancer/udp-health-check/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>UDP Health Checks 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/load-balancer/grpc-health-check/"
+            id="admin-guide-load-balancer-link-https//docs.nginx.com/nginx/admin-guide/load-balancer/grpc-health-check/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>gRPC Health Checks 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/load-balancer/dynamic-configuration-api/"
+            id="admin-guide-load-balancer-link-https//docs.nginx.com/nginx/admin-guide/load-balancer/dynamic-configuration-api/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Dynamic Configuration of Upstreams with the NGINX Plus API 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/load-balancer/using-proxy-protocol/"
+            id="admin-guide-load-balancer-link-https//docs.nginx.com/nginx/admin-guide/load-balancer/using-proxy-protocol/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Accepting the PROXY Protocol 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="admin-guide-link-https//docs.nginx.com/nginx/admin-guide/content-cache/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/content-cache/"
+        >
+          <span class="sidebar__toggle-text">Content Cache</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/content-cache/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/content-cache/content-caching/"
+            id="admin-guide-content-cache-link-https//docs.nginx.com/nginx/admin-guide/content-cache/content-caching/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>NGINX Content Caching 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="admin-guide-link-https//docs.nginx.com/nginx/admin-guide/web-server/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/web-server/"
+        >
+          <span class="sidebar__toggle-text">Web Server</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/web-server/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/web-server/web-server/"
+            id="admin-guide-web-server-link-https//docs.nginx.com/nginx/admin-guide/web-server/web-server/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Configuring NGINX and NGINX Plus as a Web Server 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/web-server/serving-static-content/"
+            id="admin-guide-web-server-link-https//docs.nginx.com/nginx/admin-guide/web-server/serving-static-content/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Serve Static Content 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/"
+            id="admin-guide-web-server-link-https//docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>NGINX Reverse Proxy 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/web-server/compression/"
+            id="admin-guide-web-server-link-https//docs.nginx.com/nginx/admin-guide/web-server/compression/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Compression and Decompression 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/web-server/app-gateway-uwsgi-django/"
+            id="admin-guide-web-server-link-https//docs.nginx.com/nginx/admin-guide/web-server/app-gateway-uwsgi-django/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Using NGINX and NGINX Plus as an Application Gateway with uWSGI and Django 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/web-server/http-connect-proxy/"
+            id="admin-guide-web-server-link-https//docs.nginx.com/nginx/admin-guide/web-server/http-connect-proxy/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>HTTP CONNECT forward proxy 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="admin-guide-link-https//docs.nginx.com/nginx/admin-guide/security-controls/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/security-controls/"
+        >
+          <span class="sidebar__toggle-text">Security Controls</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/security-controls/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/terminating-ssl-http/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/terminating-ssl-http/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>NGINX SSL Termination 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/terminating-ssl-tcp/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/terminating-ssl-tcp/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>SSL Termination for TCP Upstream Servers 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/configuring-http-basic-authentication/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/configuring-http-basic-authentication/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Restricting Access with HTTP Basic Authentication 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/configuring-subrequest-authentication/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/configuring-subrequest-authentication/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Authentication Based on Subrequest Result 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/configuring-jwt-authentication/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/configuring-jwt-authentication/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Setting up JWT Authentication 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/configuring-oidc/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/configuring-oidc/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with OpenID Connect and Identity Providers 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/controlling-access-proxied-http/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/controlling-access-proxied-http/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Limiting Access to Proxied HTTP Resources 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/controlling-access-proxied-tcp/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/controlling-access-proxied-tcp/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Restricting Access to Proxied TCP Resources 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/controlling-access-by-geoip/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/controlling-access-by-geoip/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Restricting Access by Geographical Location 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/securing-http-traffic-upstream/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/securing-http-traffic-upstream/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Securing HTTP Traffic to Upstream Servers 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/securing-tcp-traffic-upstream/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/securing-tcp-traffic-upstream/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Securing TCP Traffic to Upstream Servers 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/security-controls/denylisting-ip-addresses/"
+            id="admin-guide-security-controls-link-https//docs.nginx.com/nginx/admin-guide/security-controls/denylisting-ip-addresses/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Dynamic Denylisting of IP Addresses 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="admin-guide-link-https//docs.nginx.com/nginx/admin-guide/monitoring/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/monitoring/"
+        >
+          <span class="sidebar__toggle-text">Monitoring</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/monitoring/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/monitoring/live-activity-monitoring/"
+            id="admin-guide-monitoring-link-https//docs.nginx.com/nginx/admin-guide/monitoring/live-activity-monitoring/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Live Activity Monitoring 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/monitoring/logging/"
+            id="admin-guide-monitoring-link-https//docs.nginx.com/nginx/admin-guide/monitoring/logging/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Configuring Logging 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/monitoring/debugging/"
+            id="admin-guide-monitoring-link-https//docs.nginx.com/nginx/admin-guide/monitoring/debugging/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Debugging NGINX 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/monitoring/diagnostic-package/"
+            id="admin-guide-monitoring-link-https//docs.nginx.com/nginx/admin-guide/monitoring/diagnostic-package/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>NGINX Diagnostic Package 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/monitoring/new-relic-plugin/"
+            id="admin-guide-monitoring-link-https//docs.nginx.com/nginx/admin-guide/monitoring/new-relic-plugin/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Monitoring NGINX and NGINX Plus with the New Relic Plug-In 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/monitoring/nginx-plus-api-reference/"
+            id="admin-guide-monitoring-link-https//docs.nginx.com/nginx/admin-guide/monitoring/nginx-plus-api-reference/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>NGINX Plus REST API reference 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="admin-guide-link-https//docs.nginx.com/nginx/admin-guide/high-availability/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/high-availability/"
+        >
+          <span class="sidebar__toggle-text">High Availability</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/high-availability/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/high-availability/ha-keepalived/"
+            id="admin-guide-high-availability-link-https//docs.nginx.com/nginx/admin-guide/high-availability/ha-keepalived/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>High Availability Support for NGINX Plus in On-Premises Deployments 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/high-availability/ha-keepalived-nodes/"
+            id="admin-guide-high-availability-link-https//docs.nginx.com/nginx/admin-guide/high-availability/ha-keepalived-nodes/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Configuring Active-Active High Availability and Additional Passive Nodes with keepalived 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/high-availability/configuration-sharing/"
+            id="admin-guide-high-availability-link-https//docs.nginx.com/nginx/admin-guide/high-availability/configuration-sharing/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Synchronizing NGINX Configuration in a Cluster 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/high-availability/zone_sync/"
+            id="admin-guide-high-availability-link-https//docs.nginx.com/nginx/admin-guide/high-availability/zone_sync/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Runtime State Sharing in a Cluster 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/high-availability/zone_sync_details/"
+            id="admin-guide-high-availability-link-https//docs.nginx.com/nginx/admin-guide/high-availability/zone_sync_details/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>How NGINX Plus Performs Zone Synchronization 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="admin-guide-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/"
+        >
+          <span class="sidebar__toggle-text">Dynamic Modules</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/dynamic-modules/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/dynamic-modules/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Dynamic Modules 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/acme/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/acme/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>ACME 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/brotli/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/brotli/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Brotli 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/cookie-flag/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/cookie-flag/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Cookie-Flag 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/encrypted-session/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/encrypted-session/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Encrypted-Session 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/fips/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/fips/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>FIPS Status Check 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/geoip/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/geoip/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>GeoIP 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/geoip2/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/geoip2/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>GeoIP2 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/headers-more/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/headers-more/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Headers-More 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/http-substitutions-filter/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/http-substitutions-filter/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>HTTP Substitutions Filter 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/image-filter/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/image-filter/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Image-Filter 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/lua/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/lua/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Lua 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/ndk/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/ndk/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>NGINX Developer Kit 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/nginx-waf/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/nginx-waf/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>NGINX ModSecurity WAF 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/nginscript/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/nginscript/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>njs Scripting Language 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/opentelemetry/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/opentelemetry/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>OpenTelemetry 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/opentracing/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/opentracing/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>OpenTracing 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/perl/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/perl/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Perl 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/passenger-open-source/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/passenger-open-source/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Phusion Passenger Open Source 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/prometheus-njs/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/prometheus-njs/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Prometheus-njs 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/rtmp/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/rtmp/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>RTMP 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/set-misc/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/set-misc/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Set-Misc 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/spnego/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/spnego/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>SPNEGO 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/uninstall/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/uninstall/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Uninstalling a dynamic module 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/xslt/"
+            id="admin-guide-dynamic-modules-link-https//docs.nginx.com/nginx/admin-guide/dynamic-modules/xslt/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>XSLT 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="admin-guide-link-https//docs.nginx.com/nginx/admin-guide/mail-proxy/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/mail-proxy/"
+        >
+          <span class="sidebar__toggle-text">Mail Proxy</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="admin-guide-section-https//docs.nginx.com/nginx/admin-guide/mail-proxy/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/admin-guide/mail-proxy/mail-proxy/"
+            id="admin-guide-mail-proxy-link-https//docs.nginx.com/nginx/admin-guide/mail-proxy/mail-proxy/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Configure NGINX as a Mail Proxy Server 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="link-https//docs.nginx.com/nginx/deployment-guides/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="section-https//docs.nginx.com/nginx/deployment-guides/"
+        >
+          <span class="sidebar__toggle-text">Deployment Guides</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="section-https//docs.nginx.com/nginx/deployment-guides/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="deployment-guides-link-https//docs.nginx.com/nginx/deployment-guides/amazon-web-services/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/amazon-web-services/"
+        >
+          <span class="sidebar__toggle-text">Amazon Web Services</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/amazon-web-services/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/amazon-web-services/high-availability-network-load-balancer/"
+            id="deployment-guides-amazon-web-services-link-https//docs.nginx.com/nginx/deployment-guides/amazon-web-services/high-availability-network-load-balancer/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Active-Active HA for NGINX Plus on AWS Using AWS Network Load Balancer 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/amazon-web-services/high-availability-keepalived/"
+            id="deployment-guides-amazon-web-services-link-https//docs.nginx.com/nginx/deployment-guides/amazon-web-services/high-availability-keepalived/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Active-Passive HA for NGINX Plus on AWS Using Elastic IP Addresses 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/amazon-web-services/ingress-controller-elastic-kubernetes-services/"
+            id="deployment-guides-amazon-web-services-link-https//docs.nginx.com/nginx/deployment-guides/amazon-web-services/ingress-controller-elastic-kubernetes-services/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Using NGINX or NGINX Plus as the Ingress Controller for Amazon Elastic Kubernetes Services 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/amazon-web-services/ec2-instances-for-nginx/"
+            id="deployment-guides-amazon-web-services-link-https//docs.nginx.com/nginx/deployment-guides/amazon-web-services/ec2-instances-for-nginx/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Create Amazon EC2 Instances for NGINX Open Source and NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="deployment-guides-link-https//docs.nginx.com/nginx/deployment-guides/global-server-load-balancing/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/global-server-load-balancing/"
+        >
+          <span class="sidebar__toggle-text">Global Server Load Balancing</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/global-server-load-balancing/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/global-server-load-balancing/ns1-global-server-load-balancing/"
+            id="deployment-guides-global-server-load-balancing-link-https//docs.nginx.com/nginx/deployment-guides/global-server-load-balancing/ns1-global-server-load-balancing/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Global Server Load Balancing with NS1 and NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="deployment-guides-link-https//docs.nginx.com/nginx/deployment-guides/google-cloud-platform/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/google-cloud-platform/"
+        >
+          <span class="sidebar__toggle-text">Google Cloud Platform</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/google-cloud-platform/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/google-cloud-platform/high-availability-all-active/"
+            id="deployment-guides-google-cloud-platform-link-https//docs.nginx.com/nginx/deployment-guides/google-cloud-platform/high-availability-all-active/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>All-Active HA for NGINX Plus on the Google Cloud Platform 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="deployment-guides-link-https//docs.nginx.com/nginx/deployment-guides/load-balance-third-party/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/load-balance-third-party/"
+        >
+          <span class="sidebar__toggle-text">Load Balancing Third-Party Servers</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/load-balance-third-party/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/load-balance-third-party/apache-tomcat/"
+            id="deployment-guides-load-balancing-third-party-servers-link-https//docs.nginx.com/nginx/deployment-guides/load-balance-third-party/apache-tomcat/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Load Balancing Apache Tomcat Servers with NGINX Open Source and NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/load-balance-third-party/microsoft-exchange/"
+            id="deployment-guides-load-balancing-third-party-servers-link-https//docs.nginx.com/nginx/deployment-guides/load-balance-third-party/microsoft-exchange/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Load Balancing Microsoft Exchange Servers with NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/load-balance-third-party/node-js/"
+            id="deployment-guides-load-balancing-third-party-servers-link-https//docs.nginx.com/nginx/deployment-guides/load-balance-third-party/node-js/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Load Balancing Node.js Application Servers with NGINX Open Source and NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/load-balance-third-party/oracle-e-business-suite/"
+            id="deployment-guides-load-balancing-third-party-servers-link-https//docs.nginx.com/nginx/deployment-guides/load-balance-third-party/oracle-e-business-suite/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Load Balancing Oracle E-Business Suite with NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/load-balance-third-party/oracle-weblogic-server/"
+            id="deployment-guides-load-balancing-third-party-servers-link-https//docs.nginx.com/nginx/deployment-guides/load-balance-third-party/oracle-weblogic-server/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Load Balancing Oracle WebLogic Server with NGINX Open Source and NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/load-balance-third-party/wildfly/"
+            id="deployment-guides-load-balancing-third-party-servers-link-https//docs.nginx.com/nginx/deployment-guides/load-balance-third-party/wildfly/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Load Balancing Wildfly and JBoss Application Servers with NGINX Open Source and NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="deployment-guides-link-https//docs.nginx.com/nginx/deployment-guides/microsoft-azure/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/microsoft-azure/"
+        >
+          <span class="sidebar__toggle-text">Microsoft Azure</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/microsoft-azure/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/microsoft-azure/high-availability-standard-load-balancer/"
+            id="deployment-guides-microsoft-azure-link-https//docs.nginx.com/nginx/deployment-guides/microsoft-azure/high-availability-standard-load-balancer/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Active-Active HA for NGINX Plus on Microsoft Azure Using the Azure Standard Load Balancer 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/microsoft-azure/virtual-machines-for-nginx/"
+            id="deployment-guides-microsoft-azure-link-https//docs.nginx.com/nginx/deployment-guides/microsoft-azure/virtual-machines-for-nginx/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Create Microsoft Azure virtual machines for NGINX Open Source and F5 NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="deployment-guides-link-https//docs.nginx.com/nginx/deployment-guides/migrate-hardware-adc/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/migrate-hardware-adc/"
+        >
+          <span class="sidebar__toggle-text">Migrate Hardware ADCs</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/migrate-hardware-adc/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/migrate-hardware-adc/citrix-adc-configuration/"
+            id="deployment-guides-migrate-hardware-adcs-link-https//docs.nginx.com/nginx/deployment-guides/migrate-hardware-adc/citrix-adc-configuration/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Migrating Load Balancer Configuration from Citrix ADC to NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/migrate-hardware-adc/f5-big-ip-configuration/"
+            id="deployment-guides-migrate-hardware-adcs-link-https//docs.nginx.com/nginx/deployment-guides/migrate-hardware-adc/f5-big-ip-configuration/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Migrating Load Balancer Configuration from F5 BIG-IP LTM to F5 NGINX Plus 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="deployment-guides-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/"
+        >
+          <span class="sidebar__toggle-text">Set Up Single Sign-On for Proxied Applications</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="deployment-guides-section-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/auth0/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/auth0/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On With Auth0 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/cognito/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/cognito/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with Amazon Cognito 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/active-directory-federation-services/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/active-directory-federation-services/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with Microsoft Active Directory FS 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/entra-id/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/entra-id/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with Microsoft Entra ID 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/keycloak/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/keycloak/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with Keycloak 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/onelogin/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/onelogin/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with OneLogin 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/okta/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/okta/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with Okta 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/ping-identity/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/ping-identity/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with Ping Identity 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+      <li class="sidebar__section" data-testid="sidebar__section">
+        <button
+          id="deployment-guides-set-up-single-sign-on-for-proxied-applications-link-https//docs.nginx.com/nginx/deployment-guides/single-signon/oidc-njs/"
+          class="sidebar__toggle "
+          data-testid="sidebar__section__toggle"
+          aria-expanded="false"
+          aria-controls="deployment-guides-set-up-single-sign-on-for-proxied-applications-section-https//docs.nginx.com/nginx/deployment-guides/single-signon/oidc-njs/"
+        >
+          <span class="sidebar__toggle-text">Legacy njs-based Single Sign-On Solutions</span>
+          <span class="sidebar__chevron " data-testid="sidebar__chevron">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-right"></use></svg>
+          </span>
+        </button>
+        <div
+          id="deployment-guides-set-up-single-sign-on-for-proxied-applications-section-https//docs.nginx.com/nginx/deployment-guides/single-signon/oidc-njs/"
+          class="sidebar__children"
+          hidden
+        >
+        
+
+          
+
+
+
+
+<ul class="sidebar__ul" data-testid="sidebar__ul">
+  
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/cognito/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-legacy-njs-based-single-sign-on-solutions-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/cognito/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with Amazon Cognito and njs 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/auth0/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-legacy-njs-based-single-sign-on-solutions-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/auth0/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On With Auth0 and njs 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/keycloak/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-legacy-njs-based-single-sign-on-solutions-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/keycloak/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with Keycloak and njs 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/active-directory-federation-services/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-legacy-njs-based-single-sign-on-solutions-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/active-directory-federation-services/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with Microsoft AD FS and njs 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/okta/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-legacy-njs-based-single-sign-on-solutions-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/okta/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with Okta and njs 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/onelogin/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-legacy-njs-based-single-sign-on-solutions-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/onelogin/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with OneLogin and njs 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/ping-identity/"
+            id="deployment-guides-set-up-single-sign-on-for-proxied-applications-legacy-njs-based-single-sign-on-solutions-link-https//docs.nginx.com/nginx/deployment-guides/single-sign-on/oidc-njs/ping-identity/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Single Sign-On with Ping Identity and njs 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/deployment-guides/setting-up-nginx-demo-environment/"
+            id="deployment-guides-link-https//docs.nginx.com/nginx/deployment-guides/setting-up-nginx-demo-environment/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Setting up an NGINX demo environment 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/releases/"
+            id="link-https//docs.nginx.com/nginx/releases/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Releases 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/technical-specs/"
+            id="link-https//docs.nginx.com/nginx/technical-specs/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Technical Specs 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/open-source-components/"
+            id="link-https//docs.nginx.com/nginx/open-source-components/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>Open Source Components 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/fips-compliance-nginx-plus/"
+            id="link-https//docs.nginx.com/nginx/fips-compliance-nginx-plus/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>NGINX Plus FIPS Compliance 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/directives/"
+            id="link-https//docs.nginx.com/nginx/directives/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>NGINX Directives Index 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  <li class="sidebar__page"  data-testid="sidebar__page">
+        
+          <a
+            href="https://docs.nginx.com/nginx/variables/"
+            id="link-https//docs.nginx.com/nginx/variables/"
+            class="sidebar__link "
+            
+            data-testid="sidebar__link"
+          >
+              <span>NGINX Variables Index 
+  
+
+</span>
+          </a>
+        
+      </li>
+    
+  
+</ul>
+
+
+        </div>
+    </div>
+
+</div>
+
+        </aside>
+
+        <header class="header" data-testid="header" id="header">
+            
+<div class="header-base">
+  <div class="header-container">
+      <div class="header__control" data-testid="header__control">
+          <div class="header__control--sidebar">
+              <label class="header__control--sidebar--close" for="sidebar-panel" data-testid="header__control--sidebar--close">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#panel-left-close"></use></svg>
+              </label>
+              <label class="header__control--sidebar--open" for="sidebar-panel" data-testid="header__control--sidebar--open">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#panel-left-open"></use></svg>
+              </label>
+          </div>
+          
+          
+          
+          
+            <label class="header__search--mobile--search--button"for="search-standalone-header-panel" data-testid="header__search--mobile--search--button">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#search"></use></svg>
+            </label>
+          
+          <div class="header__search" data-testid="header__search">
+            
+              
+              
+
+<atomic-search-interface id=search-standalone-header>
+  <atomic-search-box redirection-url=/search.html class="header-search-box">
+  </atomic-search-box>
+</atomic-search-interface>
+
+            
+          </div>
+          
+      </div>
+
+      <div class="header__logo" data-testid="header__logo">
+          <a class="header__logo-link" href="/" alt="NGINX Docs Home">
+              <img class="header__img" src="https://docs.nginx.com/images/icons/NGINX-Open-Source-product-icon.svg" alt="NGINX Docs">
+          </a>
+      </div>
+
+      <div class="header__f5sites" data-testid="header__f5sites">
+
+
+<div class="navbar navbar-nav">
+    <div class="nav-item-explore active">
+    <button id="navbar-sites-button" class="button navbar-button dropdown-button" data-testid="header__f5sites_button">
+        F5 Sites
+        <span class="header__f5sites--icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="lucide" style=""><use href="https://docs.nginx.com/images/lucide-sprite.svg#chevron-down"></use></svg>
+        </span>
+    </button>
+    <div class="dropdown-content" id="dropdown-content" data-testid="header__f5sites_content">
+        <ul>
+        
+            <li>
+            <a href="https://f5.com/" target="_blank" >F5</a>
+            <p>Deliver and secure every app</p>
+            </li>
+        
+            <li>
+            <a href="https://community.f5.com/" target="_blank" >DevCentral</a>
+            <p>Connect &amp; learn in our hosted community</p>
+            </li>
+        
+            <li>
+            <a href="https://my.f5.com/" target="_blank" >MyF5</a>
+            <p>Your key to everything F5, including support, registration keys, and subscriptions</p>
+            </li>
+        
+            <li>
+            <a href="https://nginx.org/" target="_blank" >NGINX</a>
+            <p>Learn more about NGINX Open Source and read the community blog</p>
+            </li>
+        
+            <li>
+            <a href="https://community.nginx.org/" target="_blank" >Community Forum</a>
+            <p>Engage with the broader NGINX community for discussions and troubleshooting</p>
+            </li>
+        
+        </ul>
+    </div>
+    </div>
+</div>
+
+</div>
+
+
+  </div>
+  <div class="header-search-dropdown" data-testid="header-search-dropdown-mobile">
+    
+      
+      
+
+<atomic-search-interface id=search-standalone-header-dropdown>
+  <atomic-search-box redirection-url=/search.html class="header-search-box">
+  </atomic-search-box>
+</atomic-search-interface>
+
+    
+  </div>
+</div>
+
+        </header>
+
+        
+
+<main class="content" role="main" data-testid="content">
+    <div data-cms-edit="content" class="text-content list-page">
+        <div class="breadcrumb-layout" data-grid="wide">
+        
+            
+            <nav aria-label="breadcrumb" class="breadcrumb" data-grid="wide">
+    <ol class="breadcrumb">
+        <li>
+            <a href="https://docs.nginx.com/">Home</a>
+        </li><li><a href="/nginx/">F5 NGINX Plus</a></li>Admin Guide</ol>
+</nav>
+
+            
+        
+        </div>
+        <div class="list-header-container">
+          
+          
+          <img src="https://docs.nginx.com/images/icons/NGINX-Plus-product-icon.svg">
+          
+
+          <div class="list-header-title">
+            <h1>Admin Guide</h1>
+            
+          </div>
+        </div>
+
+        
+
+        
+        
+
+    <h2> In this section </h2>
+    <div class="card-section">
+        <div class="card-section-content card-grid" data-testid="header-search-dropdown">
+        
+            <a href="https://docs.nginx.com/nginx/admin-guide/installing-nginx/" alt="Installing NGINX and NGINX Plus" class="card" data-grid="first-two-thirds">
+            <div class="card-container">
+                <div class="card-header">
+                    <h2 class="card-title">Installing NGINX and NGINX Plus</h2>
+                </div>
+                <div class="card-content">Documentation explaining how to install NGINX and F5 NGINX Plus on premises and in public clouds.</div>
+            </div>
+            </a>
+        
+            <a href="https://docs.nginx.com/nginx/admin-guide/basic-functionality/" alt="Basic Functionality" class="card" data-grid="first-two-thirds">
+            <div class="card-container">
+                <div class="card-header">
+                    <h2 class="card-title">Basic Functionality</h2>
+                </div>
+                <div class="card-content">Documentation explaining basic features of NGINX and F5 NGINX Plus, including configuration file syntax and runtime control.</div>
+            </div>
+            </a>
+        
+            <a href="https://docs.nginx.com/nginx/admin-guide/load-balancer/" alt="Load Balancer" class="card" data-grid="first-two-thirds">
+            <div class="card-container">
+                <div class="card-header">
+                    <h2 class="card-title">Load Balancer</h2>
+                </div>
+                <div class="card-content">Documentation explaining how to configure NGINX and F5 NGINX Plus as a load balancer for HTTP, TCP, UDP, and other protocols.</div>
+            </div>
+            </a>
+        
+            <a href="https://docs.nginx.com/nginx/admin-guide/content-cache/" alt="Content Cache" class="card" data-grid="first-two-thirds">
+            <div class="card-container">
+                <div class="card-header">
+                    <h2 class="card-title">Content Cache</h2>
+                </div>
+                <div class="card-content">Documentation explaining how to use NGINX and F5 NGINX Plus to cache static and dynamic content.</div>
+            </div>
+            </a>
+        
+            <a href="https://docs.nginx.com/nginx/admin-guide/web-server/" alt="Web Server" class="card" data-grid="first-two-thirds">
+            <div class="card-container">
+                <div class="card-header">
+                    <h2 class="card-title">Web Server</h2>
+                </div>
+                <div class="card-content">Documentation explaining how to configure NGINX and F5 NGINX Plus as a web server, reverse proxy, or application gateway.</div>
+            </div>
+            </a>
+        
+            <a href="https://docs.nginx.com/nginx/admin-guide/security-controls/" alt="Security Controls" class="card" data-grid="first-two-thirds">
+            <div class="card-container">
+                <div class="card-header">
+                    <h2 class="card-title">Security Controls</h2>
+                </div>
+                <div class="card-content">Documentation explaining how to increase the security of an F5 NGINX or NGINX Plus deployment, including SSL termination, authentication, and access control.</div>
+            </div>
+            </a>
+        
+            <a href="https://docs.nginx.com/nginx/admin-guide/monitoring/" alt="Monitoring" class="card" data-grid="first-two-thirds">
+            <div class="card-container">
+                <div class="card-header">
+                    <h2 class="card-title">Monitoring</h2>
+                </div>
+                <div class="card-content">Documentation explaining how to monitor, generate logs for, and debug NGINX and F5 NGINX Plus.</div>
+            </div>
+            </a>
+        
+            <a href="https://docs.nginx.com/nginx/admin-guide/high-availability/" alt="High Availability" class="card" data-grid="first-two-thirds">
+            <div class="card-container">
+                <div class="card-header">
+                    <h2 class="card-title">High Availability</h2>
+                </div>
+                <div class="card-content">Documentation explaining how to configure F5 NGINX Plus instances for high availability in on-premises deployments.</div>
+            </div>
+            </a>
+        
+            <a href="https://docs.nginx.com/nginx/admin-guide/dynamic-modules/" alt="Dynamic Modules" class="card" data-grid="first-two-thirds">
+            <div class="card-container">
+                <div class="card-header">
+                    <h2 class="card-title">Dynamic Modules</h2>
+                </div>
+                <div class="card-content">Documentation explaining how to load and enable dynamic modules in NGINX and F5 NGINX Plus.</div>
+            </div>
+            </a>
+        
+            <a href="https://docs.nginx.com/nginx/admin-guide/mail-proxy/" alt="Mail Proxy" class="card" data-grid="first-two-thirds">
+            <div class="card-container">
+                <div class="card-header">
+                    <h2 class="card-title">Mail Proxy</h2>
+                </div>
+                <div class="card-content">Documentation explaining how to configure NGINX and F5 NGINX Plus as a proxy for various email protocols.</div>
+            </div>
+            </a>
+        
+        </div>
+    </div>
+
+        
+
+        <hr>
+        
+        <div class="last-modified">
+        
+<div>
+    <a href="https://github.com/nginx/documentation//tree/main/content/nginx/admin-guide/_index.md" class="" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines fa-fw"></i> View source</a>
+  </div>
+  <div>
+    <a href="https://github.com/nginx/documentation//edit/main/content/nginx/admin-guide/_index.md" class="" target="_blank" rel="noopener"><i class="fa-solid fa-pen-to-square fa-fw"></i> Edit this page</a>
+  </div>
+  <div>
+    <a href="https://github.com/nginx/documentation//issues/new?title=Admin%20Guide&amp;template=2-bug_report.md" class="" target="_blank" rel="noopener"><i class="fa-solid fa-list-check fa-fw"></i> Create a new issue</a>
+  </div>
+
+
+
+        </div>
+        
+
+    </div>
+
+</main>
+
+
+
+
+        <footer class="footer" data-testid="footer" id="footer">
+          
+            <div class="footer-layout">
+    <div class="footer-f5-trademark" data-testid="footer-f5-trademark">
+        <img class="f5-logo-footer" src="https://docs.nginx.com/images/icons/Logo_F5.svg" alt="F5 logo">
+        <p>©2026 F5, Inc. All rights reserved. NGINX is a registered trademark of F5, Inc.</p>
+    </div>
+    <div class="footer-useful-links" data-testid="footer-useful-links">
+        <a
+            href="https://www.f5.com/company/policies/trademarks"
+            rel="noopener"
+            target="_blank"
+            >Trademarks
+        </a>
+        <a
+            href="https://www.f5.com/company/policies"
+            rel="noopener"
+            target="_blank"
+            >Policies
+        </a>
+        <a
+            href="https://www.f5.com/company/policies/privacy-notice"
+            rel="noopener"
+            target="_blank"
+            >Privacy
+        </a>
+        <a
+            href="https://www.f5.com/company/policies/privacy-notice#ca"
+            rel="noopener"
+            target="_blank"
+            >California Privacy
+        </a>
+        <a
+            href="https://www.f5.com/company/policies/privacy-notice#no-sell"
+            rel="noopener"
+            target="_blank"
+            >Do Not Sell My Personal Information
+        </a>
+        <span id="teconsent"></span>
+    </div>
+</div>
+
+          
+        </footer>
+    </div>
+
+
+  
+
+<script src="/js/code-copy-v2.c6145a3e94822ed072fb6308894219fcda6456caf8a181e9184b672e85698465e314561ce467866b0884328d92bda58bbff43b8a6a26d48cf5b26284578c69de.js" type="text/javascript"></script>
+
+
+
+<script src="/js/browser-incompatibility.e1bd1ef46d4b3a41d67dd8f2df6544d1cd12872c132a3dddc56a9139fbc0b606e8106bc423b4dfcbfc2dd775e892bb3589ab8b69b22f5a3971a83f80e99b5561.js" type="text/javascript"></script>
+
+
+
+<script src="/js/site-dropdown.27a28a3fd68f6f5ee5234f202cecbea5c9e73a887da674ddfd32dfc77dae2ca49a1cee1f5fce87617258e9f6974d8fd4cd6b43f467267e75e53bdd5e3da7f1fc.js" type="text/javascript"></script>
+
+
+
+<script src="/js/tabs.871c0e08a58cc694e54eaf2852a08c5cb0ae30c604f420411ac7538f700e4dd5bd297ac8bcb802f63c325010dd13cb38402811e7028b71cc83ab28f71ab7122c.js" type="text/javascript"></script>
+
+
+
+
+
+
+
+<script
+  type="module"
+  src="https://static.cloud.coveo.com/atomic/v3.19.0/atomic.esm.js"
+  integrity="sha512-VA9k6iDWhwxl8bwKUYPD63l93lGX7daV60k3yFxEt9EuEq4iWvsu5COq1mZ8OXKl0KCOFlUSDXS32Cy+YwbufQ=="
+  crossorigin="anonymous">
+</script>
+
+
+<script class="coveo-script" src="https://static.cloud.coveo.com/searchui/v2.10104/0/js/CoveoJsSearch.Lazy.min.js"
+  integrity="sha512-HxdDBIp5snbqtu1TPkBnXLKEvN9IPz3PeZW8zT9KfsflV9Ck822XDroDlpVbfCfXeiu8C0RDVn0fdu7aGy/H1g=="
+  crossorigin="anonymous"></script>
+
+<script src="https://static.cloud.coveo.com/searchui/v2.10104/0/js/templates/templates.js"
+  integrity="sha512-CR0Yk/LIwgh1MsKqjecDp/r6F9ipKc6gA+4+E1pplT3N3r1pk+la/HaqyDiKtjOFwrwIIbIYBFrUJgPql93QHw=="
+  crossorigin="anonymous"></script>
+
+
+
+
+
+<script src="/js/coveo.min.14eb36975b3af2cc098655ea6823f3a41126fe76c46af740498eda83a138396f7650df9ac81f00e48e4f81025297130fdbfdbf8cd90da8c52e775d04f1a689a5.js" integrity="sha512-FOs2l1s68swJhlXqaCPzpBEm/nbEavdASY7ag6E4OW92UN&#43;ayB8A5I5PgQJSlxMP2/2/jNkNqMUud10E8aaJpQ=="type="text/javascript"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="/js/sidebar-v2.min.33184372f83b8f3d5d5cc57efc4cd93fa30f0c3220fd91265097a9f4cb61fc1571e747b1785063f2d34e8f0f9b1f973e2b082558a59bb343af07819dde3619e2.js" type="text/javascript" integrity="sha512-MxhDcvg7jz1dXMV&#43;/EzZP6MPDDIg/ZEmUJep9Mth/BVx50exeFBj8tNOjw&#43;bH5c&#43;KwglWKWbs0OvB4Gd3jYZ4g=="></script>
+
+  <div id="consent_blackbar"></div>
+</body>
+</html>

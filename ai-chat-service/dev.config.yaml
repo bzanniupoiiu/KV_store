@@ -38,7 +38,7 @@ chat:
   context_len: 4
 kvstore:
   master_addr: "192.168.32.132:8888"
-  slave_addr: "192.168.32.136:8888"
+  slave_addr: "192.168.32.132:8888"
 
 dependOn:
   sensitive:
@@ -48,4 +48,4 @@ dependOn:
     address: "localhost:50054"
     accessToken: "ang1chubdev1ozhome256487d22sapguuv1ozhom"
   tokenizer:
-    address: "http://192.168.32.132:3002"
+    address: "http://127.0.0.1:3002"

@@ -1,0 +1,95 @@
+{
+  "created_at": "2026-06-20",
+  "target_dir": "/home/raoyipeng/ai-chat/knowledge-agent/docs",
+  "notes": [
+    "Seed corpus for backend RAG ingestion.",
+    "Files are official documentation, project documentation, or classic distributed-systems papers.",
+    "Google Research archive PDFs were attempted but the VM could not connect to the Google static/archive domains."
+  ],
+  "files": [
+    {
+      "file": "postgresql-18.4-official-docs.pdf",
+      "title": "PostgreSQL 18.4 Documentation",
+      "source": "https://www.postgresql.org/files/documentation/pdf/18/postgresql-18-A4.pdf",
+      "topic": "database"
+    },
+    {
+      "file": "mysql-8.4-reference-manual.pdf",
+      "title": "MySQL 8.4 Reference Manual",
+      "source": "https://downloads.mysql.com/docs/refman-8.4-en.a4.pdf",
+      "topic": "database"
+    },
+    {
+      "file": "redis-commands.json",
+      "title": "Redis Command Metadata",
+      "source": "https://cdn.jsdelivr.net/gh/redis/redis-doc@master/commands.json",
+      "topic": "cache"
+    },
+    {
+      "file": "apache-kafka-documentation.html",
+      "title": "Apache Kafka Documentation",
+      "source": "https://kafka.apache.org/documentation/",
+      "topic": "message_queue"
+    },
+    {
+      "file": "nginx-docs-index.html",
+      "title": "NGINX Documentation Index",
+      "source": "https://nginx.org/en/docs/",
+      "topic": "web_server"
+    },
+    {
+      "file": "nginx-beginners-guide.html",
+      "title": "NGINX Beginner's Guide",
+      "source": "https://nginx.org/en/docs/beginners_guide.html",
+      "topic": "web_server"
+    },
+    {
+      "file": "nginx-admin-guide.html",
+      "title": "NGINX Admin Guide",
+      "source": "https://docs.nginx.com/nginx/admin-guide/",
+      "topic": "web_server"
+    },
+    {
+      "file": "etcd-v3.6-docs.html",
+      "title": "etcd v3.6 Documentation",
+      "source": "https://etcd.io/docs/v3.6/",
+      "topic": "coordination"
+    },
+    {
+      "file": "linux-kernel-bpf-docs.html",
+      "title": "Linux Kernel BPF Documentation",
+      "source": "https://www.kernel.org/doc/html/latest/bpf/index.html",
+      "topic": "kernel_ebpf"
+    },
+    {
+      "file": "sqlite-architecture.html",
+      "title": "SQLite Architecture",
+      "source": "https://www.sqlite.org/arch.html",
+      "topic": "database"
+    },
+    {
+      "file": "sqlite-file-format.html",
+      "title": "SQLite File Format",
+      "source": "https://www.sqlite.org/fileformat2.html",
+      "topic": "database"
+    },
+    {
+      "file": "raft-consensus-usenix-atc14.pdf",
+      "title": "In Search of an Understandable Consensus Algorithm",
+      "source": "https://raft.github.io/raft.pdf",
+      "topic": "distributed_systems"
+    },
+    {
+      "file": "zookeeper-usenix-atc10.pdf",
+      "title": "ZooKeeper: Wait-free coordination for Internet-scale systems",
+      "source": "https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf",
+      "topic": "distributed_systems"
+    },
+    {
+      "file": "dynamo-sosp2007.pdf",
+      "title": "Dynamo: Amazon's Highly Available Key-value Store",
+      "source": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+      "topic": "distributed_systems"
+    }
+  ]
+}
