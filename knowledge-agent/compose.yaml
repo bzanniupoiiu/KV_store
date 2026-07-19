@@ -1,0 +1,18 @@
+services:
+  grobid:
+    image: lfoppiano/grobid:0.8.1
+    restart: unless-stopped
+    ports:
+      - "8070:8070"
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+volumes:
+  qdrant_data:

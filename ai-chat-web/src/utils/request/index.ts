@@ -36,7 +36,7 @@ function http<T = any>(
     return Promise.reject(res.data)
   }
 
-  const failHandler = (error: Response<Error>) => {
+  const failHandler = (error: any) => {
     if (error?.response?.status === 401) {
       // localStorage.access_token = ''
       // window.location.reload()

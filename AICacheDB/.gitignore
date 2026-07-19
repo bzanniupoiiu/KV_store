@@ -1,0 +1,14 @@
+/bin/
+/Persistence/*.aof
+/Persistence/*.rdb
+/Persistence/slave/kvstore
+/kvs-client/kvstore_client
+/test/test_engine
+/test/test_persistence
+/test/test_mempool
+/test/test_hiredis
+/test/test_bigkey_spchar
+/test/test_aof_rdb_replicaof_qps
+/test/test_expire
+/test/test_rdb_qps
+/test/test_rdma_protocol

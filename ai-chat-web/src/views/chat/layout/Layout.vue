@@ -2,14 +2,12 @@
 import { computed } from 'vue'
 import { NLayout, NLayoutContent } from 'naive-ui'
 import { useRouter } from 'vue-router'
-// import Sider from './sider/index.vue'
-// import SiderRight from './SiderRight/index.vue'
+import SiderRight from './SiderRight/index.vue'
 // import Permission from './Permission.vue'
 import { useBasicLayout } from '@/hooks/useBasicLayout'
-import { useAppStore, useChatStore } from '@/store'
+import { useChatStore } from '@/store'
 
 const router = useRouter()
-const appStore = useAppStore()
 const chatStore = useChatStore()
 // const authStore = useAuthStore()
 
@@ -17,7 +15,6 @@ router.replace({ name: 'Chat', params: { uuid: chatStore.active } })
 
 const { isMobile } = useBasicLayout()
 
-const collapsed = computed(() => appStore.siderCollapsed)
 /*
 onBeforeMount(() => {
   const access_token = getCookieValue('sso_0voice_access_token')
@@ -44,7 +41,7 @@ const getContainerClass = computed(() => {
 </script>
 
 <template>
-  <div class="h-full dark:bg-[#24272e] transition-all" :class="[isMobile ? 'p-0' : 'p-4']">
+  <div class="h-full bg-[#eef1ed] dark:bg-[#101311] transition-all" :class="[isMobile ? 'p-0' : 'p-3']">
     <div class="h-full overflow-hidden" :class="getMobileClass">
       <NLayout class="z-40 transition" :class="getContainerClass" has-sider>
         <!-- <Sider /> -->
@@ -53,7 +50,7 @@ const getContainerClass = computed(() => {
             <component :is="Component" :key="route.fullPath" />
           </RouterView>
         </NLayoutContent>
-        <!-- <SiderRight /> -->
+        <SiderRight />
       </NLayout>
     </div>
     <!-- <Permission :visible="needPermission" /> -->

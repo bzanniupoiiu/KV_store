@@ -1,386 +1,206 @@
-# Benchend-AI-Chat-Server
+# Research Copilot
 
-> 面向后端开发工程师的 AI 问答服务端  
-> Backend-engineer-oriented AI assistant server with semantic cache, LLM proxy, token accounting and gRPC microservices.
+面向科研日常使用的 PDF 论文问答系统。项目把“历史问答复用”和“论文知识检索”分成两条独立链路：AICacheDB 只保存问答缓存，knowledge-agent 只管理 SCI 论文及证据。
 
----
+## 核心能力
 
-## 1. 项目简介
+- 仅接收 PDF 论文，使用 GROBID 解析标题、作者、摘要、章节、正文和页码。
+- 按论文结构进行父子块切分，默认目标 380 tokens、上限 480、重叠 60。
+- 使用 `BAAI/bge-m3` 生成 1024 维向量，持久化到本地 Qdrant。
+- Dense Top-20 召回后使用 `BAAI/bge-reranker-v2-m3` 精排，默认保留 6 条证据。
+- 证据不满足阈值时直接拒答，不调用大模型。
+- DeepSeek 只能根据带 `[E1]`、`[E2]` 编号的论文原文回答。
+- AICacheDB 固定 512 维，只暴露 `VSET` 和 `VSEARCH`；Go 侧运行 `BAAI/bge-small-zh-v1.5`。
+- 缓存命中同时经过相似度阈值、Top1/Top2 margin、技术实体和时效问题门控。
+- Vue 3 科研工作台支持 PDF 上传、入库进度、文献列表与检索证据查看。
 
-**Benchend-AI-Chat-Server** 是一个面向后端开发工程师的 AI 问答服务端，聚焦 Linux 网络编程、Go/gRPC、MySQL、Redis、Nginx、KV 存储、并发编程、eBPF、io_uring、RDMA 等后端技术问题。
+## 请求链路
 
-项目采用 **Go 微服务 + OpenAI-compatible API Proxy + 本地语义缓存 AI-CacheDB** 的架构，用于解决后端技术问答场景中的重复提问、token 成本高、响应延迟不可控、历史回答难以复用等问题。
-
-核心目标：
-
-- 面向后端开发问题提供专业 AI 问答服务；
-- 支持公有大模型代理调用与本地 mock 调试；
-- 支持敏感词过滤、token 统计、流式响应；
-- 支持本地语义缓存命中，减少重复调用大模型；
-- 支持主写从读的缓存访问模式；
-- 支持 Prometheus 指标统计与服务健康检查。
-
----
-
-## 2. 为什么专用于后端开发工程师？
-
-普通 AI 助手通常面向泛化对话，而后端开发问题具有强工程约束：
-
-```text
-请写一个红黑树代码
-请写一个红黑树代码（C++版本）
-请用 Go 实现一个 gRPC 登录服务
-请解释 epoll Reactor 模型
-请排查 Redis 主从复制延迟问题
-````
-
-这些问题往往包含：
-
-* 编程语言约束：C / C++ / Go / Python / Java；
-* 技术组件约束：Redis / MySQL / Nginx / gRPC / eBPF / io_uring；
-* 实现方式约束：线程安全、异步、非阻塞、主从复制、持久化；
-* 问题意图约束：解释原理、写代码、排查 bug、性能优化。
-
-因此，Benchend-AI-Chat-Server 不只做普通文本缓存，而是面向后端技术问题构建语义缓存链路，避免将"主题相似但实现约束不同"的问题错误复用同一答案。
-
----
-
-## 3. 系统架构
-
-```text
-Web Frontend
-    ↓ HTTP / Streaming
-ai-chat-backend
-    ↓ gRPC
-ai-chat-service
-    ├── keywords-filter       # 敏感词 / 关键词过滤
-    ├── tokenizer             # token 估算
-    ├── openai-api-proxy      # 公有大模型代理
-    ├── mock-openai-api       # 本地 mock 大模型
-    └── AI-CacheDB              # 本地语义缓存数据库
+```mermaid
+flowchart LR
+    UI["Vue Research Workspace"] --> Backend["ai-chat-backend"]
+    Backend --> Service["ai-chat-service"]
+    Service --> Filter["keywords-filter"]
+    Service --> Cache["AICacheDB: VSEARCH"]
+    Cache -->|"可靠命中"| UI
+    Cache -->|"未命中"| RAG["knowledge-agent"]
+    RAG --> Grobid["GROBID"]
+    RAG --> Qdrant["Qdrant / BGE-M3"]
+    RAG --> Reranker["BGE reranker"]
+    RAG -->|"证据不足"| UI
+    RAG -->|"证据通过"| DeepSeek["DeepSeek Chat API"]
+    DeepSeek --> Service
+    Service -->|"VSET 512-dim"| Cache
+    Service --> UI
 ```
 
-模块说明：
+## 模块
 
-| 模块                 | 说明                                       |
-| ------------------ | ---------------------------------------- |
-| `ai-chat-backend`  | HTTP 接入层，负责前端请求、接口鉴权、流式响应转发              |
-| `ai-chat-service`  | AI 问答核心服务，负责调度、缓存查询、大模型调用与结果聚合           |
-| `keywords-filter`  | 独立敏感词过滤服务，基于 gRPC 调用                     |
-| `openai-api-proxy` | OpenAI-compatible API 代理，支持鉴权、限流、健康检查与转发 |
-| `mock-openai-api`  | 本地 mock 大模型服务，用于开发和联调                    |
-| `tokenizer`        | token 统计服务，用于估算消耗和缓存节省                   |
-| `AI-CacheDB`         | 本地语义缓存数据库，支持 `VSET/VGET`                 |
+| 目录 | 责任 |
+| --- | --- |
+| `knowledge-agent` | PDF 上传、GROBID 解析、切块、BGE-M3、Qdrant、rerank、evidence API |
+| `AICacheDB` | C/RESP 问答向量缓存，固定 512 维 `VSET`/`VSEARCH` |
+| `ai-chat-service` | Go 编排层、BGE-small 推理、缓存门控、RAG 调用、DeepSeek 流式调用 |
+| `ai-chat-backend` | 前端 HTTP/流式请求到 gRPC 的接入层 |
+| `ai-chat-web` | Vue 3 科研工作台 |
+| `keywords-filter` | 敏感词过滤 gRPC 服务 |
+| `tokenizer` | token 估算；未知 DeepSeek 模型名时 Go 侧自动降级估算 |
 
----
+## 1. 启动论文知识服务
 
-## 4. 核心请求流程
-
-```text
-1. 用户输入后端技术问题；
-2. ai-chat-backend 接收 HTTP 请求；
-3. ai-chat-backend 通过 gRPC 调用 ai-chat-service；
-4. ai-chat-service 调用 keywords-filter 做敏感词校验；
-5. tokenizer 估算 prompt tokens；
-6. 生成问题向量；
-7. 优先查询 AI-CacheDB 本地语义缓存；
-8. 命中：直接返回缓存答案，并展示节省 tokens；
-9. 未命中：调用 openai-api-proxy 请求公有大模型；
-10. 将问题、回答、向量写入 AI-CacheDB；
-11. 返回答案、来源、消耗 tokens 和缓存节省 tokens。
-```
-
-命中缓存返回示例：
-
-```text
-【来源：本地向量库语义命中，相似问题：请写一个红黑树代码，score=0.9231】
-【本次消耗 tokens：0，缓存节省 tokens：562】
-```
-
-未命中缓存返回示例：
-
-```text
-【来源：公有大模型】
-【本次消耗 tokens：562，缓存节省 tokens：0】
-```
-
----
-
-## 5. 语义缓存设计
-
-Benchend-AI-Chat-Server 将语义缓存分为两层：
-
-```text
-Embedding Layer
-    负责把后端技术问题转换为向量
-
-AI-CacheDB Storage Layer
-    负责保存 question / answer / vector，并通过 VSET / VGET 访问
-```
-
-### 5.1 向量模型选择
-
-当前系统支持两类向量方案：
-
-| 方案                   | 用途     | 说明                                       |
-| -------------------- | ------ | ---------------------------------------- |
-| Hash Embedding       | 本地链路验证 | 无需模型服务，适合快速验证 VSET/VGET、主写从读和 token 统计链路 |
-| Code Embedding Model | 生产推荐   | 面向代码检索和后端技术问答，能更好地区分语言、框架、实现约束           |
-
-推荐生产链路使用面向代码检索的开源 Embedding 模型，用于后端技术问题的向量化。原因是后端问题不仅要看文本相似度，还要理解语言、框架、版本、实现方式等约束。
-
-示例：
-
-| 问题 A             | 问题 B                 | 是否建议复用缓存 | 原因              |
-| ---------------- | -------------------- | -------- | --------------- |
-| 请写一个红黑树代码        | 请写一个红黑树代码            | 是        | 完全相同            |
-| 请写一个红黑树代码        | 请写一个红黑树代码（C++版本）     | 否 / 谨慎命中 | B 明确要求 C++ 版本   |
-| 解释 epoll Reactor | 用 C 实现 epoll Reactor | 否        | 一个是原理解释，一个是代码实现 |
-| Redis 主从复制原理     | Redis 主从复制性能优化       | 否 / 低相似度 | 问题意图不同          |
-| Go gRPC 登录服务     | Go gRPC 注册服务         | 可部分复用    | 技术栈相同，但业务接口不同   |
-
----
-
-## 6. AI-CacheDB 集成
-
-AI-CacheDB 是外部本地语义缓存数据库，项目地址：
-
-```text
-https://github.com/bzanniupoiiu/AICacheDB
-```
-
-Benchend-AI-Chat-Server 只依赖 AI-CacheDB 的两个核心命令：
-
-| 命令     | 用途               |
-| ------ | ---------------- |
-| `VSET` | 写入问题、回答、向量       |
-| `VGET` | 按问题精确查询或按向量相似度查询 |
-
-### 6.1 VSET：写入缓存
+建议使用 Python 3.10+。首次运行会下载 BGE-M3 和 reranker 模型，需要预留模型磁盘与内存。
 
 ```bash
-VSET <question> <answer> <dim> <vector>
+cd knowledge-agent
+docker compose up -d
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-bge.txt
+
+cp .env.example .env
+set -a
+source .env
+set +a
+python server.py
 ```
 
-示例：
+默认地址：
+
+- knowledge-agent: `http://127.0.0.1:8090`
+- GROBID: `http://127.0.0.1:8070`
+- Qdrant: `http://127.0.0.1:6333`
+
+论文会保存到 `knowledge-agent/sci_paper/`，任务、论文和 chunk 元数据保存在 `knowledge-agent/cache/papers.db`。Qdrant 服务模式的数据由 Compose volume 持久化。
+
+上传论文：
 
 ```bash
-VSET "请写一个红黑树代码" "这里是红黑树实现..." 32 "0.1,0.2,0.3,..."
+curl -F "file=@/absolute/path/paper.pdf" http://127.0.0.1:8090/v1/papers
+curl http://127.0.0.1:8090/v1/ingest-jobs/<job_id>
 ```
 
-### 6.2 VGET：精确查询
+只检索证据：
 
 ```bash
-VGET <question>
+curl http://127.0.0.1:8090/internal/v1/evidence \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"Mamba 如何建模高光谱图像的光谱-空间依赖？","top_k":20,"evidence_top_k":6}'
 ```
 
-示例：
+## 2. 启动 AICacheDB
 
 ```bash
-VGET "请写一个红黑树代码"
-```
-
-### 6.3 VGET：语义查询
-
-```bash
-VGET <dim> <vector> <threshold>
-```
-
-示例：
-
-```bash
-VGET 32 "0.1,0.2,0.3,..." 0.80
-```
-
----
-
-## 7. 主写从读缓存策略
-
-Benchend-AI-Chat-Server 支持主写从读的缓存访问方式：
-
-```text
-Read Path:
-ai-chat-service → AI-CacheDB Slave → VGET
-
-Write Path:
-ai-chat-service → AI-CacheDB Master → VSET
-```
-
-推荐配置：
-
-```go
-masterKV := kvstore.NewKVStore("192.168.32.131:8888", "192.168.32.131:8888")
-slaveKV  := kvstore.NewKVStore("192.168.32.133:8888", "192.168.32.133:8888")
-```
-
-业务逻辑：
-
-```text
-1. 读取缓存时访问 Slave；
-2. 写入新问答时访问 Master；
-3. Master 通过主从复制同步到 Slave；
-4. Slave 承担主要查询流量。
-```
-
----
-
-## 8. AI-CacheDB 测试数据
-
-### 8.1 测试环境
-
-| 项目   | 配置                |
-| ---- | ----------------- |
-| 测试工具 | memtier_benchmark |
-| 服务地址 | 127.0.0.1:8888    |
-| 线程数  | 4                 |
-| 连接数  | 50                |
-| 总请求数 | 100000            |
-| 向量维度 | 32                |
-| 向量格式 | float 字符串，逗号分隔    |
-
-### 8.2 VSET 写入测试
-
-```bash
-./memtier_benchmark \
-  -s 127.0.0.1 \
-  -p 8888 \
-  -t 4 \
-  -c 50 \
-  -n 100000 \
-  --hide-histogram \
-  --command='VSET __key__ answer_123 32 0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,0.1,0.2'
-```
-
-| Type |   Ops/sec | Avg Latency(ms) | p50(ms) | p99(ms) | p99.9(ms) |
-| ---- | --------: | --------------: | ------: | ------: | --------: |
-| VSET | 43,751.34 |           4.568 |   3.999 |  14.527 |    25.215 |
-
-### 8.3 VGET 查询测试
-
-| Type |   Ops/sec | Avg Latency(ms) | p50(ms) | p99(ms) | p99.9(ms) |
-| ---- | --------: | --------------: | ------: | ------: | --------: |
-| VGET（精确查找） | 75,617.64 |           2.642 |   2.159 |   9.855 |    20.479 |
-| VGET（向量查找） |  |           |    |   |     |
-测试结论：
-
-* `VSET` 写入吞吐约 4.38 万 ops/sec；
-* `VGET` 查询吞吐约 7.56 万 ops/sec；
-* 当前性能可满足本地后端问答缓存场景；
-* 后续可扩展 TopK、向量分桶、HNSW 或 IVF 等近似检索结构。
-
----
-
-## 9. 技术栈
-
-| 方向       | 技术                                |
-| -------- | --------------------------------- |
-| 后端语言     | Go                                |
-| HTTP 接入  | Gin / HTTP Streaming              |
-| 服务通信     | gRPC                              |
-| 大模型代理    | OpenAI-compatible API Proxy       |
-| 语义缓存     | AI-CacheDB / Redis RESP             |
-| 敏感词过滤    | keywords-filter gRPC service      |
-| Token 统计 | tokenizer service                 |
-| 可观测性     | Prometheus Metrics / Health Check |
-| 部署       | Docker / 配置文件 / 日志滚动              |
-| 本地调试     | mock-openai-api                   |
-
----
-
-## 10. 编译与运行
-
-### 10.1 启动 AI-CacheDB
-
-```bash
-git clone https://github.com/bzanniupoiiu/AICacheDB
 cd AICacheDB
-make clean && make
+make
 ./bin/kvstore -c kvstore.conf
 ```
 
-### 10.2 启动 OpenAI API Proxy
+向量接口固定为：
 
-```bash
-cd openai-api-proxy
-go run main.go -config dev.config.yaml
+```text
+VSET <question> <answer> 512 <comma-separated-vector>
+VSEARCH 512 <comma-separated-vector> <top-k:1..20> <threshold:-1..1>
 ```
 
-### 10.3 启动敏感词服务
+`VGET` 已移除。AICacheDB 负责候选召回，最终是否命中由 Go 侧进行二次门控。
 
-```bash
-cd keywords-filter
-go run filter-server/main.go -config dev.config.yaml
-```
-
-### 10.4 启动 AI Chat Service
+## 3. 导出 Go 侧 BGE-small ONNX
 
 ```bash
 cd ai-chat-service
-go run chat-server/main.go -config dev.config.yaml
+python3 -m venv .export-venv
+source .export-venv/bin/activate
+pip install -r scripts/requirements-export.txt
+python scripts/export_bge_small_onnx.py \
+  --output models/bge-small-zh-v1.5-onnx
 ```
 
-### 10.5 启动 AI Chat Backend
+导出的 ONNX 图内置 BGE 官方要求的 CLS pooling 和 L2 normalize。Go 侧还会校验 `embedding_config.json`，拒绝加载误用 mean pooling 的旧模型；检索 query 添加 BGE 指令，写入缓存的问题使用 document 编码。
+
+Go 推理使用 ONNX Runtime 1.24.1 和 `libtokenizers` 1.25.0。下载命令见 `ai-chat-service/README.md`，启动前设置：
 
 ```bash
-cd ai-chat-backend
+export ONNXRUNTIME_LIBRARY_PATH="$PWD/runtime/onnxruntime/lib"
+export CGO_LDFLAGS="-L$PWD/runtime/tokenizers"
+```
+
+## 4. 配置 DeepSeek
+
+项目不保存真实密钥。只在运行环境中填写：
+
+```bash
+export DEEPSEEK_API_KEY=
+```
+
+实际运行前把值填到本机环境变量。默认配置位于 `ai-chat-service/dev.config.yaml`，provider base URL 为 `https://api.deepseek.com`，模型为 `deepseek-v4-flash`。
+
+## 5. 启动应用服务
+
+先启动 AICacheDB、knowledge-agent、keywords-filter 和 tokenizer，再启动核心服务与接入层：
+
+```bash
+cd ai-chat-service
+go run -tags ORT chat-server/main.go -config dev.config.yaml
+
+cd ../ai-chat-backend
 go run cmd/main.go -config dev.config.yaml
 ```
 
----
+前端开发模式：
 
-## 11. 配置示例
-
-```yaml
-server:
-  ip: 0.0.0.0
-  port: 50055
-
-chat:
-  base_url: "http://localhost:8084/v1"
-  model: "glm-4-flash"
-  max_tokens: 4096
-  temperature: 0.8
-  top_p: 0.9
-
-kvstore:
-  master_addr: "192.168.32.131:8888"
-  slave_addr: "192.168.32.133:8888"
-
-dependOn:
-  sensitive:
-    address: "localhost:50053"
-  keywords:
-    address: "localhost:50054"
-  tokenizer:
-    address: "http://localhost:3002"
+```bash
+cd ai-chat-web
+pnpm install --frozen-lockfile
+pnpm dev --host 0.0.0.0 --port 5173
 ```
 
----
+开发代理会把 `/api` 转到 `7080`，把 `/research-api` 转到 `8090`。生产 Nginx 配置将 `/research-api/` 转到宿主机 knowledge-agent。
 
-## 12. 适用场景
+## API 摘要
 
-Benchend-AI-Chat-Server 适用于：
+| Method | Path | 说明 |
+| --- | --- | --- |
+| `GET` | `/health` | 知识服务健康检查 |
+| `POST` | `/v1/papers` | 上传单个 PDF，返回异步任务 ID |
+| `GET` | `/v1/ingest-jobs/{id}` | 查询解析/编码/索引进度 |
+| `GET` | `/v1/papers` | 查询已入库论文 |
+| `POST` | `/internal/v1/evidence` | Top-20 + rerank 证据检索 |
+| `POST` | `/v1/ask` | knowledge-agent 直接调用 DeepSeek 的严格证据问答 |
 
-* 后端开发 AI 助手；
-* C/C++/Go 技术问答；
-* 代码解释与代码生成；
-* 后端面试题问答；
-* Linux 网络编程答疑；
-* 数据库与中间件问题问答；
-* 本地语义缓存实验；
-* 大模型 token 成本优化；
-* 私有化 AI Chat 服务搭建。
+## 验证
 
----
+```bash
+cd knowledge-agent
+make check
+make test
 
-## 13. 项目状态
+cd ../ai-chat-service
+go test -tags ORT ./...
 
-```text
-Project Name : Benchend-AI-Chat-Server
-Storage Core : AI-CacheDB / AICacheDB
-Language     : Go
-Version      : v1.0
-Status       : In Development
-Maintainer   : raoyipeng
+cd ../AICacheDB
+make
+python3 test/test_vector_hnsw.py -v
+python3 test/test_vector_qps.py --server-bin ./bin/kvstore \
+  --seed-rows 1000 --requests 5000 --concurrency 8
+
+cd ../ai-chat-web
+pnpm run build
 ```
 
+2026-07-18 在当前 Ubuntu 虚拟机上的端到端 RESP 基线（512 维、1000 条种子、8 并发、各 5000 请求）：
+
+| 操作 | QPS | P50 | P95 | P99 |
+| --- | ---: | ---: | ---: | ---: |
+| `VSET` | 495.07 | 14.373 ms | 30.407 ms | 38.302 ms |
+| `VSEARCH Top-5` | 952.80 | 7.463 ms | 15.609 ms | 18.784 ms |
+
+该结果包含 Python 客户端、RESP 编解码、网络和 512 维字符串传输开销，是可复现的工程基线，不代表服务端理论上限。
+
+## 生产注意事项
+
+- 不要提交 `.env`、DeepSeek key、模型缓存、`cache/`、Qdrant volume 或论文原文。
+- 为 `/v1/papers` 增加用户鉴权、配额和审计；当前接口适合可信内网。
+- 上传端已限制 PDF 后缀、PDF 文件签名和 100 MB 大小，但生产仍应增加恶意文件扫描。
+- 修改 embedding 模型、维度、chunk 规则或归一化方式后必须新建 collection 并重新入库。
+- 上线前用自己的科研问题集评估 Recall@20、rerank nDCG、拒答准确率、引用正确率和端到端延迟。

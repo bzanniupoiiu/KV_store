@@ -49,17 +49,18 @@ function toggleUsingContext() {
       <div class="flex items-center">
         <button
           class="flex items-center justify-center w-11 h-11"
+          title="论文与证据"
           @click="handleUpdateCollapsed"
         >
-          <SvgIcon v-if="collapsed" class="text-2xl" icon="ri:align-justify" />
-          <SvgIcon v-else class="text-2xl" icon="ri:align-right" />
+          <SvgIcon v-if="collapsed" class="text-2xl text-[#183b35]" icon="ri:article-line" />
+          <SvgIcon v-else class="text-2xl text-[#183b35]" icon="ri:close-line" />
         </button>
       </div>
       <h1
         class="flex-1 px-4 pr-6 overflow-hidden cursor-pointer select-none text-ellipsis whitespace-nowrap"
         @dblclick="onScrollToTop"
       >
-        {{ currentChatHistory?.title ?? '' }}
+        Research Copilot · {{ currentChatHistory?.title ?? '科研问答' }}
       </h1>
       <div class="flex items-center space-x-2">
         <HoverButton @click="toggleUsingContext">

@@ -3,6 +3,7 @@ package config
 import (
 	"github.com/spf13/viper"
 	"log"
+	"strings"
 )
 
 type Config struct {
@@ -29,12 +30,23 @@ type Config struct {
 		ContextTTL        int     `mapstructure:"context_ttl"`
 		ContextLen        int     `mapstructure:"context_len"`
 	}
-	
+
 	KVStore struct {
-		MasterAddr string `mapstructure:"master_addr"`
-		SlaveAddr  string `mapstructure:"slave_addr"`
+		MasterAddr     string  `mapstructure:"master_addr"`
+		SlaveAddr      string  `mapstructure:"slave_addr"`
+		ModelPath      string  `mapstructure:"model_path"`
+		ONNXFilename   string  `mapstructure:"onnx_filename"`
+		SearchTopK     int     `mapstructure:"search_top_k"`
+		MinScore       float64 `mapstructure:"min_score"`
+		MinScoreMargin float64 `mapstructure:"min_score_margin"`
 	} `mapstructure:"kvstore"`
 
+	RAG struct {
+		BaseURL      string `mapstructure:"base_url"`
+		TimeoutMS    int    `mapstructure:"timeout_ms"`
+		TopK         int    `mapstructure:"top_k"`
+		EvidenceTopK int    `mapstructure:"evidence_top_k"`
+	} `mapstructure:"rag"`
 
 	DependOn struct {
 		Sensitive struct {
@@ -49,7 +61,6 @@ type Config struct {
 			Address string
 		}
 	}
-	
 }
 
 var conf *Config
@@ -57,6 +68,9 @@ var conf *Config
 func InitConfig(filePath string, typ ...string) {
 	v := viper.New()
 	v.SetConfigFile(filePath)
+	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
+	v.AutomaticEnv()
+	_ = v.BindEnv("chat.api_key", "DEEPSEEK_API_KEY")
 	if len(typ) > 0 {
 		v.SetConfigType(typ[0])
 	}

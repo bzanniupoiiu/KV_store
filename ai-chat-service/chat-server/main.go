@@ -2,6 +2,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"net"
@@ -12,6 +13,7 @@ import (
 	"ai-chat-service/chat-server/server"
 	"ai-chat-service/interceptor"
 	"ai-chat-service/pkg/config"
+	"ai-chat-service/pkg/embedding"
 	"ai-chat-service/pkg/kvstore"
 	"ai-chat-service/pkg/log"
 	"ai-chat-service/proto"
@@ -66,11 +68,21 @@ func main() {
 	masterAddr := cnf.KVStore.MasterAddr
 	slaveAddr := cnf.KVStore.SlaveAddr
 
-	kv := kvstore.NewKVStore(masterAddr, slaveAddr)
+	embedder, err := embedding.NewBGESmallEmbedder(
+		context.Background(), cnf.KVStore.ModelPath, cnf.KVStore.ONNXFilename,
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer embedder.Close()
+
+	kv := kvstore.NewKVStore(
+		masterAddr, slaveAddr, embedder, cnf.KVStore.SearchTopK,
+		cnf.KVStore.MinScore, cnf.KVStore.MinScoreMargin,
+	)
 
 	chatSvc := server.NewChatService(kv, cnf, logger, busMetrics)
 
-	
 	// 8. 监听 gRPC 端口
 	lis, err := net.Listen("tcp", fmt.Sprintf("%s:%d", cnf.Server.IP, cnf.Server.Port))
 	if err != nil {

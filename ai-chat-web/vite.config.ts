@@ -41,6 +41,11 @@ export default defineConfig((env) => {
           changeOrigin: true, // 允许跨域
           rewrite: path => path.replace('/api/', '/api/'),
         },
+        '/research-api': {
+          target: viteEnv.VITE_RAG_API_BASE_URL || 'http://127.0.0.1:8090',
+          changeOrigin: true,
+          rewrite: path => path.replace(/^\/research-api/, ''),
+        },
       },
     },
     build: {

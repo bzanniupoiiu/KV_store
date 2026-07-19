@@ -13,7 +13,7 @@ import { useUsingContext } from './hooks/useUsingContext'
 import HeaderComponent from './components/Header/index.vue'
 import { HoverButton, SvgIcon } from '@/components/common'
 import { useBasicLayout } from '@/hooks/useBasicLayout'
-import { useChatStore, usePromptStore } from '@/store'
+import { useChatStore, usePromptStore, useResearchStore } from '@/store'
 import { fetchChatAPIProcess } from '@/api'
 import { t } from '@/locales'
 
@@ -26,6 +26,7 @@ const dialog = useDialog()
 const ms = useMessage()
 
 const chatStore = useChatStore()
+const researchStore = useResearchStore()
 
 useCopyCode()
 
@@ -69,6 +70,7 @@ async function onConversation() {
     return
 
   controller = new AbortController()
+  void researchStore.retrieve(message)
 
   addChat(
     +uuid,
@@ -214,6 +216,7 @@ async function onRegenerate(index: number) {
   const { requestOptions } = dataSources.value[index]
 
   let message = requestOptions?.prompt ?? ''
+  void researchStore.retrieve(message)
 
   let options: Chat.ConversationRequest = {}
 
@@ -465,13 +468,29 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col w-full h-full">
+  <div class="flex flex-col w-full h-full bg-white dark:bg-[#131715]">
     <HeaderComponent
       v-if="isMobile"
       :using-context="usingContext"
       @export="handleExport"
       @toggle-using-context="toggleUsingContext"
     />
+    <header v-if="!isMobile" class="flex h-[72px] flex-none items-center justify-between border-b border-[#d9ded9] px-6 dark:border-neutral-700">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="flex h-8 w-8 items-center justify-center rounded bg-[#183b35] text-white">
+            <SvgIcon icon="ri:microscope-line" class="text-lg" />
+          </span>
+          <h1 class="text-lg font-semibold text-[#18211d] dark:text-neutral-100">Research Copilot</h1>
+          <span class="h-4 w-px bg-[#cbd1cc]" />
+          <span class="text-sm text-[#69736d]">{{ chatStore.getChatHistoryByCurrentActive?.title || '科研问答' }}</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-[#69736d]">
+        <span class="h-2 w-2 rounded-full bg-[#2f806b]" />
+        <span>BGE-M3 · Qdrant · DeepSeek</span>
+      </div>
+    </header>
     <main class="flex-1 overflow-hidden">
       <div
         id="scrollRef"
@@ -480,13 +499,14 @@ onUnmounted(() => {
       >
         <div
           id="image-wrapper"
-          class="w-full max-w-screen-xl m-auto dark:bg-[#101014]"
+          class="w-full max-w-4xl m-auto dark:bg-[#131715]"
           :class="[isMobile ? 'p-2' : 'p-4']"
         >
           <template v-if="!dataSources.length">
-            <div class="flex items-center justify-center mt-4 text-center text-neutral-300">
-              <SvgIcon icon="ri:bubble-chart-fill" class="mr-2 text-3xl" />
-              <span>Aha~</span>
+            <div class="mx-auto mt-16 max-w-xl border-y border-[#d9ded9] py-10 text-center dark:border-neutral-700">
+              <SvgIcon icon="ri:book-open-line" class="mx-auto text-4xl text-[#2f6b5d]" />
+              <h2 class="mt-4 text-xl font-semibold text-[#202722] dark:text-neutral-100">SCI 文献证据工作区</h2>
+              <p class="mt-2 text-sm leading-6 text-[#69736d]">尚无对话</p>
             </div>
           </template>
           <template v-else>
@@ -516,8 +536,11 @@ onUnmounted(() => {
       </div>
     </main>
     <footer :class="footerClass">
-      <div class="w-full max-w-screen-xl m-auto">
-        <div class="flex items-center justify-between space-x-2">
+      <div class="w-full max-w-4xl m-auto">
+        <div
+          :class="isMobile ? 'grid items-center gap-2' : 'flex items-center justify-between space-x-2'"
+          :style="isMobile ? { width: 'calc(100vw - 20px)', gridTemplateColumns: '40px minmax(0, 1fr) 36px' } : undefined"
+        >
           <HoverButton @click="handleClear">
             <span class="text-xl text-[#4f555e] dark:text-white">
               <SvgIcon icon="ri:delete-bin-line" />
@@ -533,7 +556,12 @@ onUnmounted(() => {
               <SvgIcon icon="ri:chat-history-line" />
             </span>
           </HoverButton>
-          <NAutoComplete v-model:value="prompt" :options="searchOptions" :render-label="renderOption">
+          <NAutoComplete
+            v-model:value="prompt"
+            class="w-0 min-w-0 flex-1"
+            :options="searchOptions"
+            :render-label="renderOption"
+          >
             <template #default="{ handleInput, handleBlur, handleFocus }">
               <NInput
                 ref="inputRef"

@@ -1,98 +1,65 @@
-import tempfile
 import unittest
-from pathlib import Path
 
-from agent_core import KnowledgeAgent, LineBreakChunker
-from document_ingest import DEFAULT_DOCS_DIR, extract_text_from_path, ingest_documents
-from embeddings import DEFAULT_BGE_DIM, DEFAULT_BGE_MODEL
+from grobid_client import GrobidClient, PaperSection, ParsedPaper
+from paper_chunker import PaperChunker, token_count
 
 
-class CapturingStore:
-    def __init__(self):
-        self.upserts = []
-
-    def upsert(self, key, answer, vector):
-        self.upserts.append((key, answer, vector))
-
-    def search(self, vector, top_k, threshold):
-        return []
-
-
-class FixedBgeEmbedder:
-    model_name = DEFAULT_BGE_MODEL
-
-    def __init__(self):
-        self.documents = []
-
-    def embed(self, text):
-        return self.embed_document(text)
-
-    def embed_document(self, text):
-        self.documents.append(text)
-        return [1.0] + [0.0] * (DEFAULT_BGE_DIM - 1)
-
-    def embed_query(self, text):
-        return [0.0, 1.0] + [0.0] * (DEFAULT_BGE_DIM - 2)
+TEI_SAMPLE = """<?xml version="1.0" encoding="UTF-8"?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt><title>Mamba for Hyperspectral Image Classification</title></titleStmt>
+      <sourceDesc><biblStruct><analytic>
+        <author><persName><forename>Rao</forename><surname>Yipeng</surname></persName></author>
+      </analytic><idno type="DOI">10.1000/example</idno></biblStruct></sourceDesc>
+    </fileDesc>
+    <profileDesc><abstract><p>We study spectral-spatial modeling.</p></abstract></profileDesc>
+  </teiHeader>
+  <text><body>
+    <div><head>1 Introduction</head><p>Hyperspectral images contain many bands.</p></div>
+    <div><head>3 Experiments</head><pb n="5"/><p>The method improves overall accuracy.</p></div>
+  </body></text>
+</TEI>"""
 
 
-class NullLLM:
-    def answer(self, question, contexts):
-        return ""
+class PaperPipelineTest(unittest.TestCase):
+    def test_grobid_tei_is_parsed_into_structured_sections(self):
+        paper = GrobidClient().parse_tei(TEI_SAMPLE)
 
+        self.assertEqual(paper.title, "Mamba for Hyperspectral Image Classification")
+        self.assertEqual(paper.doi, "10.1000/example")
+        self.assertIn("Rao", paper.authors[0])
+        self.assertEqual(paper.sections[0].content_type, "abstract")
+        self.assertEqual(paper.sections[-1].content_type, "experiment")
+        self.assertEqual(paper.sections[-1].page_start, 5)
 
-class DocumentIngestTest(unittest.TestCase):
-    def test_default_docs_dir_matches_project_docs_folder(self):
-        self.assertEqual(DEFAULT_DOCS_DIR, "/home/raoyipeng/ai-chat/knowledge-agent/docs")
+    def test_chunker_preserves_paper_section_and_page_metadata(self):
+        paper = ParsedPaper(
+            title="SCI Paper",
+            sections=[
+                PaperSection(
+                    "Methods",
+                    "First method sentence. Second method sentence. Third sentence.",
+                    3,
+                    4,
+                    "method",
+                )
+            ],
+        )
+        chunks = PaperChunker(target_tokens=8, max_tokens=12, overlap_tokens=3).chunk(
+            "paper-1", paper
+        )
 
-    def test_line_break_chunker_splits_on_newlines_and_ignores_empty_lines(self):
-        chunker = LineBreakChunker(min_chars=1, max_chars=200)
+        self.assertGreaterEqual(len(chunks), 2)
+        self.assertTrue(all(chunk.paper_id == "paper-1" for chunk in chunks))
+        self.assertTrue(all(chunk.section == "Methods" for chunk in chunks))
+        self.assertTrue(all(chunk.page_start == 3 for chunk in chunks))
+        self.assertTrue(all(token_count(chunk.text) <= 12 for chunk in chunks))
+        self.assertTrue(all(len(chunk.id) == 36 for chunk in chunks))
 
-        chunks = chunker.chunk("first paragraph\n\nsecond paragraph\nthird paragraph\n")
-
-        self.assertEqual(chunks, ["first paragraph", "second paragraph", "third paragraph"])
-
-    def test_extract_text_supports_plain_html_and_json_files(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            html_path = root / "nginx.html"
-            json_path = root / "redis.json"
-            txt_path = root / "note.txt"
-            html_path.write_text("<html><body><h1>Nginx</h1><script>bad()</script><p>proxy cache</p></body></html>", encoding="utf-8")
-            json_path.write_text('{"command":"GET","summary":"Get the value of a key"}', encoding="utf-8")
-            txt_path.write_text("line one\nline two", encoding="utf-8")
-
-            self.assertIn("Nginx", extract_text_from_path(html_path))
-            self.assertNotIn("bad()", extract_text_from_path(html_path))
-            self.assertIn('"summary": "Get the value of a key"', extract_text_from_path(json_path))
-            self.assertEqual(extract_text_from_path(txt_path), "line one\nline two")
-
-    def test_ingest_documents_writes_512_dimensional_bge_vectors_with_source_metadata(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "backend.txt").write_text(
-                "PostgreSQL stores relational data.\n\nRedis is an in-memory cache.\n",
-                encoding="utf-8",
-            )
-            (root / "ignore.bin").write_bytes(b"not indexed")
-
-            store = CapturingStore()
-            embedder = FixedBgeEmbedder()
-            agent = KnowledgeAgent(
-                store=store,
-                embedder=embedder,
-                llm=NullLLM(),
-                chunker=LineBreakChunker(min_chars=1, max_chars=200),
-            )
-
-            summary = ingest_documents(agent=agent, docs_dir=root)
-
-            self.assertEqual(summary["files"], 1)
-            self.assertEqual(summary["chunks"], 2)
-            self.assertEqual(len(store.upserts), 2)
-            self.assertEqual(len(store.upserts[0][2]), DEFAULT_BGE_DIM)
-            self.assertIn("source=backend.txt", store.upserts[0][1])
-            self.assertIn("model=BAAI/bge-small-zh-v1.5", store.upserts[0][1])
-            self.assertEqual(embedder.documents, ["PostgreSQL stores relational data.", "Redis is an in-memory cache."])
+    def test_chunk_limits_are_validated(self):
+        with self.assertRaises(ValueError):
+            PaperChunker(target_tokens=100, max_tokens=80, overlap_tokens=10)
 
 
 if __name__ == "__main__":

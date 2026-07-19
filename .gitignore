@@ -1,0 +1,15 @@
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.venv/
+**/.env
+
+knowledge-agent/cache/
+knowledge-agent/sci_paper/*
+!knowledge-agent/sci_paper/.gitkeep
+
+ai-chat-service/models/
+ai-chat-service/runtime/
+ai-chat-service/.export-venv/
+
+*.log

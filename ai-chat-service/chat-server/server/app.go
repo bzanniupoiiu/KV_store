@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"time"
+	"unicode/utf8"
 
 	"ai-chat-service/pkg/config"
 	"ai-chat-service/pkg/log"
@@ -49,7 +50,7 @@ type app struct {
 //
 // 等后面你愿意清理时，也可以把 server.go 里的调用改成 s.newApp(in)，
 // 再把这里的第二个参数删掉。
-func (s *chatService) newApp(in *proto.ChatCompletionRequest, _ any) *app {//proto.ChatCompletionRequest是grpc的输入 其实就是大模型的参数，先继承这个服务的yaml，再用ai-chat-benchend的参数替代
+func (s *chatService) newApp(in *proto.ChatCompletionRequest, _ any) *app { //proto.ChatCompletionRequest是grpc的输入 其实就是大模型的参数，先继承这个服务的yaml，再用ai-chat-benchend的参数替代
 	conf := &openaiConf{
 		ApiKey:            s.config.Chat.ApiKey,
 		BaseUrl:           s.config.Chat.BaseUrl,
@@ -66,9 +67,8 @@ func (s *chatService) newApp(in *proto.ChatCompletionRequest, _ any) *app {//pro
 	}
 
 	if in.ChatParam != nil {
-		if in.ChatParam.Model != "" {
-			conf.Model = in.ChatParam.Model
-		}
+		// The backend cannot override the provider model. This service is pinned
+		// to the configured DeepSeek model so cache and prompt versions stay stable.
 		if in.ChatParam.TopP != 0 {
 			conf.TopP = in.ChatParam.TopP
 		}
@@ -110,39 +110,39 @@ func (a *app) getOpenaiClient() *openai.Client { //创建大模型的客户端�
 	openaiConfig := openai.DefaultConfig(accessToken)
 	openaiConfig.BaseURL = a.openaiConf.BaseUrl
 
-	return openai.NewClientWithConfig(openaiConfig)//new一个client
+	return openai.NewClientWithConfig(openaiConfig) //new一个client
 }
 
 // buildChatCompletionRequest 把 backend 发来的 protobuf 请求转换成 OpenAI SDK 请求。
-func (a *app) buildChatCompletionRequest(//输入参数，目的是把protobuf请求，转化成openAI SDK可以识别的ChatCompletionRequest
+func (a *app) buildChatCompletionRequest( //输入参数，目的是把protobuf请求，转化成openAI SDK可以识别的ChatCompletionRequest
 	in *proto.ChatCompletionRequest,
 	stream bool,
 ) (
-	req openai.ChatCompletionRequest,//返回值
+	req openai.ChatCompletionRequest, //返回值
 	tokens int,
 	currTokens int,
 	currMessage openai.ChatCompletionMessage,
 	err error,
 ) {
-	currMessage = openai.ChatCompletionMessage{//把用户输入 in.Message 包装成 OpenAI 格式的 user 消息。
+	currMessage = openai.ChatCompletionMessage{ //把用户输入 in.Message 包装成 OpenAI 格式的 user 消息。
 		Role:    openai.ChatMessageRoleUser,
 		Content: in.Message,
 	}
 
 	req = openai.ChatCompletionRequest{ //初步构造openai请求
 		Model: a.openaiConf.Model, //使用哪个模型
-		Messages: []openai.ChatCompletionMessage{//消息
+		Messages: []openai.ChatCompletionMessage{ //消息
 			currMessage,
 		},
-		MaxTokens:        a.openaiConf.MinResponseTokens,//最大生成多少tokens
-		Temperature:      a.openaiConf.Temperature,//随机性
-		TopP:             a.openaiConf.TopP,//采用范围
-		PresencePenalty:  a.openaiConf.PresencePenalty,//存在惩罚因子
-		FrequencyPenalty: a.openaiConf.FrequencyPenalty,//频率惩罚因子
-		Stream:           stream,//是否流式返回
+		MaxTokens:        a.openaiConf.MinResponseTokens, //最大生成多少tokens
+		Temperature:      a.openaiConf.Temperature,       //随机性
+		TopP:             a.openaiConf.TopP,              //采用范围
+		PresencePenalty:  a.openaiConf.PresencePenalty,   //存在惩罚因子
+		FrequencyPenalty: a.openaiConf.FrequencyPenalty,  //频率惩罚因子
+		Stream:           stream,                         //是否流式返回
 	}
 
-	tokens, currTokens, req.Messages, err = a.rebuildMessages(currMessage)//重建消息列表并计算token
+	tokens, currTokens, req.Messages, err = a.rebuildMessages(currMessage) //重建消息列表并计算token
 	if err != nil {
 		a.log.Error(err)
 		return
@@ -179,18 +179,10 @@ func (a *app) rebuildMessages(
 			Content: a.openaiConf.BotDesc,
 		}
 
-		botTokens, err = tokenizer.GetTokens(&sysMessage, a.openaiConf.Model)
-		if err != nil {
-			a.log.Error(err)
-			return
-		}
+		botTokens = a.messageTokens(&sysMessage)
 	}
 
-	currTokens, err = tokenizer.GetTokens(&currMessage, a.openaiConf.Model)
-	if err != nil {
-		a.log.Error(err)
-		return
-	}
+	currTokens = a.messageTokens(&currMessage)
 
 	if currTokens > a.openaiConf.MaxTokens-a.openaiConf.MinResponseTokens-botTokens-ChatPrimedTokens {
 		err = zerror.NewByMsg("请求消息超限")
@@ -208,7 +200,21 @@ func (a *app) rebuildMessages(
 	return
 }
 
-func (a *app) buildChatCompletionResponse(msg string) *proto.ChatCompletionResponse {//构造非流式响应
+func (a *app) messageTokens(message *openai.ChatCompletionMessage) int {
+	tokens, err := tokenizer.GetTokens(message, a.openaiConf.Model)
+	if err == nil && tokens > 0 {
+		return tokens
+	}
+	// The tokenizer service can lag behind newly released DeepSeek model names.
+	// A conservative rune estimate keeps the request usable while still enforcing
+	// the configured context budget.
+	if err != nil {
+		a.log.Warning(err)
+	}
+	return utf8.RuneCountInString(message.Content)/2 + 4
+}
+
+func (a *app) buildChatCompletionResponse(msg string) *proto.ChatCompletionResponse { //构造非流式响应
 	return &proto.ChatCompletionResponse{
 		Id:      uuid.New().String(),
 		Object:  "chat.completion",

@@ -56,7 +56,7 @@ async function sendCode() {
 async function handleLogin() {
   try {
     loading.value = true
-    const data = await login(phone.value.trim(), code.value.trim())
+    const data = await login(phone.value.trim(), code.value.trim()) as any
     // authStore.setToken(data.token)
     // console.log('datasss: ', data)
     localStorage.access_token = data.access_token

@@ -6,7 +6,7 @@ test:
 	PYTHONPATH=. $(PYTHON) -m unittest discover -s tests -v
 
 check:
-	$(PYTHON) -m py_compile agent_core.py document_ingest.py embeddings.py ingest_docs.py kvstore_client.py local_vector_store.py llm.py server.py
+	$(PYTHON) -m py_compile agent_core.py document_ingest.py embeddings.py grobid_client.py llm.py paper_chunker.py paper_repository.py qdrant_store.py reranker.py server.py
 
 run:
 	PYTHONPATH=. $(PYTHON) server.py

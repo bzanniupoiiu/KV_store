@@ -1,182 +1,108 @@
 import os
-import sys
-import tempfile
-import types
 import unittest
 
-from agent_core import KnowledgeAgent, KnowledgeChunker
-from embeddings import (
-    DEFAULT_BGE_DIM,
-    DEFAULT_BGE_MODEL,
-    DEFAULT_BGE_QUERY_INSTRUCTION,
-    FlagEmbeddingEmbedder,
-    HashingEmbedder,
-    OpenAICompatibleEmbedder,
-    embedder_from_env,
-)
-from local_vector_store import LocalVectorStore
+from agent_core import ResearchAgent
+from embeddings import DEFAULT_BGE_DIM, HashingEmbedder
 
 
 class FakeStore:
-    def __init__(self):
-        self.upserts = []
-        self.searches = []
+    def __init__(self, candidates):
+        self.candidates = candidates
+        self.calls = []
 
-    def upsert(self, key, answer, vector):
-        self.upserts.append((key, answer, vector))
-
-    def search(self, vector, top_k, threshold):
-        self.searches.append((vector, top_k, threshold))
-        return [
-            {
-                "key": "doc:0",
-                "answer": "RDMA write sends the snapshot directly to slave memory.",
-                "score": 0.98,
-            }
-        ]
+    def search(self, vector, limit, paper_ids=None):
+        self.calls.append((len(vector), limit, paper_ids))
+        return list(self.candidates)
 
 
-class FakeLLM:
-    def answer(self, question, contexts):
-        return "answer: " + contexts[0]["answer"]
+class FakeReranker:
+    def rerank(self, question, candidates):
+        return sorted(candidates, key=lambda item: item["rerank_score"], reverse=True)
 
 
-class RoleAwareEmbedder:
+class SpyLLM:
     def __init__(self):
         self.calls = []
 
-    def embed(self, text):
-        self.calls.append(("generic", text))
-        return [0.0, 0.0]
+    def answer(self, question, sources):
+        self.calls.append((question, sources))
+        return "A grounded answer [E1]."
 
-    def embed_document(self, text):
-        self.calls.append(("document", text))
-        return [1.0, 0.0]
 
-    def embed_query(self, text):
-        self.calls.append(("query", text))
-        return [0.0, 1.0]
+def candidate(dense_score=0.91, rerank_score=0.82):
+    return {
+        "id": "chunk-1",
+        "paper_id": "paper-1",
+        "title": "Mamba for Hyperspectral Image Classification",
+        "section": "Experiments",
+        "content_type": "experiment",
+        "page_start": 5,
+        "page_end": 6,
+        "text": "The model improves classification accuracy.",
+        "dense_score": dense_score,
+        "rerank_score": rerank_score,
+    }
 
 
 class AgentCoreTest(unittest.TestCase):
     def setUp(self):
-        self._env_keys = [
-            "AGENT_EMBEDDING_URL",
-            "AGENT_EMBEDDING_MODEL",
-            "AGENT_EMBEDDING_DIM",
-            "AGENT_EMBEDDING_BACKEND",
-        ]
-        self._old_env = {key: os.environ.get(key) for key in self._env_keys}
+        self.old_dense = os.environ.get("RAG_MIN_DENSE_SCORE")
+        self.old_rerank = os.environ.get("RAG_MIN_RERANK_SCORE")
+        os.environ["RAG_MIN_DENSE_SCORE"] = "0.25"
+        os.environ["RAG_MIN_RERANK_SCORE"] = "0.55"
 
     def tearDown(self):
-        for key, value in self._old_env.items():
+        for key, value in (
+            ("RAG_MIN_DENSE_SCORE", self.old_dense),
+            ("RAG_MIN_RERANK_SCORE", self.old_rerank),
+        ):
             if value is None:
                 os.environ.pop(key, None)
             else:
                 os.environ[key] = value
 
-    def test_hashing_embedder_is_normalized_and_stable(self):
-        embedder = HashingEmbedder(dim=16)
+    def test_hashing_embedder_is_a_normalized_1024_dimensional_test_double(self):
+        vector = HashingEmbedder().embed_query("hyperspectral mamba")
+        self.assertEqual(len(vector), DEFAULT_BGE_DIM)
+        self.assertAlmostEqual(sum(value * value for value in vector), 1.0, places=5)
 
-        first = embedder.embed("rdma write replication")
-        second = embedder.embed("rdma write replication")
+    def test_retrieve_caps_dense_search_at_twenty_and_builds_citations(self):
+        store = FakeStore([candidate()])
+        agent = ResearchAgent(store, HashingEmbedder(), FakeReranker())
 
-        self.assertEqual(first, second)
-        self.assertEqual(len(first), 16)
-        self.assertAlmostEqual(sum(x * x for x in first) ** 0.5, 1.0, places=5)
+        result = agent.retrieve("What is the reported accuracy?", top_k=100)
 
-    def test_hashing_embedder_default_dimension_matches_bge_small_zh(self):
-        self.assertEqual(HashingEmbedder().dim, DEFAULT_BGE_DIM)
+        self.assertEqual(store.calls[0][1], 20)
+        self.assertTrue(result["answerable"])
+        self.assertEqual(result["sources"][0]["citation_id"], "E1")
+        self.assertIn("[E1]", result["prompt"])
 
-    def test_openai_compatible_embedder_defaults_to_bge_small_zh(self):
-        os.environ["AGENT_EMBEDDING_URL"] = "http://127.0.0.1:9/v1/embeddings"
-        os.environ.pop("AGENT_EMBEDDING_MODEL", None)
-
-        embedder = embedder_from_env()
-
-        self.assertIsInstance(embedder, OpenAICompatibleEmbedder)
-        self.assertEqual(embedder.model, DEFAULT_BGE_MODEL)
-
-    def test_flag_embedding_embedder_adds_instruction_only_to_query(self):
-        encoded_inputs = []
-
-        class FakeFlagModel:
-            def __init__(self, model_name, query_instruction_for_retrieval, use_fp16):
-                self.model_name = model_name
-                self.query_instruction_for_retrieval = query_instruction_for_retrieval
-                self.use_fp16 = use_fp16
-
-            def encode(self, texts):
-                encoded_inputs.extend(("doc", text) for text in texts)
-                return [[1.0, 0.0] for _ in texts]
-
-            def encode_queries(self, texts):
-                encoded_inputs.extend(("query", text) for text in texts)
-                return [[0.0, 1.0] for _ in texts]
-
-        previous = sys.modules.get("FlagEmbedding")
-        sys.modules["FlagEmbedding"] = types.SimpleNamespace(FlagModel=FakeFlagModel)
-        try:
-            embedder = FlagEmbeddingEmbedder(model_name=DEFAULT_BGE_MODEL, use_fp16=False)
-            self.assertEqual(embedder.embed_document("企业知识库"), [1.0, 0.0])
-            self.assertEqual(embedder.embed_query("怎么同步"), [0.0, 1.0])
-        finally:
-            if previous is None:
-                sys.modules.pop("FlagEmbedding", None)
-            else:
-                sys.modules["FlagEmbedding"] = previous
-
-        self.assertIn(("doc", "企业知识库"), encoded_inputs)
-        self.assertIn(("query", "怎么同步"), encoded_inputs)
-        self.assertNotIn(("doc", DEFAULT_BGE_QUERY_INSTRUCTION + "企业知识库"), encoded_inputs)
-
-    def test_agent_uses_document_and_query_embedding_paths(self):
-        store = FakeStore()
-        embedder = RoleAwareEmbedder()
-        agent = KnowledgeAgent(
-            store=store,
-            embedder=embedder,
-            llm=FakeLLM(),
-            chunker=KnowledgeChunker(chunk_size=128, overlap=0),
+    def test_low_confidence_evidence_refuses_to_answer_and_never_calls_llm(self):
+        llm = SpyLLM()
+        agent = ResearchAgent(
+            FakeStore([candidate(rerank_score=0.40)]),
+            HashingEmbedder(),
+            FakeReranker(),
+            llm,
         )
 
-        agent.ingest("rdma", "RDMA write full sync.")
-        agent.ask("How does RDMA sync work?")
+        result = agent.ask("Does the paper prove this claim?")
 
-        self.assertIn(("document", "RDMA write full sync."), embedder.calls)
-        self.assertIn(("query", "How does RDMA sync work?"), embedder.calls)
-        self.assertNotIn(("generic", "RDMA write full sync."), embedder.calls)
+        self.assertFalse(result["answerable"])
+        self.assertEqual(result["reason"], "NO_RELEVANT_EVIDENCE")
+        self.assertEqual(llm.calls, [])
 
-    def test_agent_ingests_chunks_and_answers_with_retrieved_context(self):
-        store = FakeStore()
-        agent = KnowledgeAgent(
-            store=store,
-            embedder=HashingEmbedder(dim=16),
-            llm=FakeLLM(),
-            chunker=KnowledgeChunker(chunk_size=32, overlap=8),
+    def test_answer_uses_only_ranked_sources(self):
+        llm = SpyLLM()
+        agent = ResearchAgent(
+            FakeStore([candidate()]), HashingEmbedder(), FakeReranker(), llm
         )
 
-        ingest = agent.ingest("rdma", "RDMA write full sync. eBPF incremental sync.")
-        answer = agent.ask("How does full sync work?", top_k=3, threshold=0.2)
+        result = agent.ask("Summarize the experiment.")
 
-        self.assertGreaterEqual(ingest["chunks"], 2)
-        self.assertEqual(len(store.upserts), ingest["chunks"])
-        self.assertEqual(store.searches[0][1], 3)
-        self.assertIn("RDMA write sends", answer["answer"])
-        self.assertEqual(answer["sources"][0]["key"], "doc:0")
-
-    def test_local_vector_store_persists_rag_chunks_outside_aicachedb(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            index_path = os.path.join(tmp, "rag_vectors.jsonl")
-            store = LocalVectorStore(path=index_path, dim=2)
-
-            store.upsert("doc:0", "RDMA write full sync", [1.0, 0.0])
-
-            reopened = LocalVectorStore(path=index_path, dim=2)
-            hits = reopened.search([1.0, 0.0], top_k=1, threshold=0.9)
-
-            self.assertEqual(hits[0]["key"], "doc:0")
-            self.assertEqual(hits[0]["answer"], "RDMA write full sync")
+        self.assertEqual(result["answer"], "A grounded answer [E1].")
+        self.assertEqual(len(llm.calls), 1)
+        self.assertEqual(llm.calls[0][1][0]["citation_id"], "E1")
 
 
 if __name__ == "__main__":
